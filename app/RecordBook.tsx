@@ -279,12 +279,13 @@ export default function RecordBook({ onSeason }: { onSeason: (year: number) => v
         <div className="section-heading"><h2>Highs & lows</h2></div>
         <Tabbed label="Highs and lows" tabs={[
           { id: "seasons", label: "Best seasons", content: highTable(era.highSeasons, "season") },
+          { id: "low-seasons", label: "Worst seasons", content: highTable(era.lowSeasons, "season") },
           { id: "weeks", label: "Best weeks", content: highTable(era.highWeeks, "week") },
           { id: "lows", label: "Worst weeks", content: highTable(era.lowWeeks, "week") },
           { id: "blowouts", label: "Blowouts", content: <MarginTable games={era.blowouts} label="Biggest blowouts" /> },
           { id: "closest", label: "Closest games", content: <MarginTable games={era.closestGames} label="Closest games" /> },
         ]} />
-        <p className="method-note">Top 10 regular-season results. Points are not adjusted across seasons; see each season's Settings for its scoring rules.</p>
+        <p className="method-note">Top and bottom 10 regular-season results; seasons rank by points for. Points are not adjusted across seasons: regular seasons were 14 games through 2020 and 15 from 2021, and scoring rules changed (see each season's Settings).</p>
       </section>
 
       <section id="draft" className="panel">

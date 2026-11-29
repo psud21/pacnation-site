@@ -157,6 +157,7 @@ export type Era = {
   careers: Career[];
   champions: { year: number; team: string; managerId: string }[];
   highSeasons: HighRecord[];
+  lowSeasons: HighRecord[];
   highWeeks: HighRecord[];
   headToHead: HeadToHead[];
   verifiedGames: number;
