@@ -6,6 +6,7 @@ import { useJson } from "../data";
 import { formatScore, ordinal, score } from "../format";
 import { CountUp } from "../motion";
 import ShareButton from "../ShareButton";
+import TopPlayers from "./TopPlayers";
 import type { ArchiveGame, ManagerWeek, RecordBookData } from "../types";
 
 type Rival = { opponentId: string; wins: number; losses: number; ties: number; playoffWins: number; playoffLosses: number; games: number };
@@ -127,6 +128,8 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
           </table>
         </div>
       </section>
+
+      <TopPlayers managerId={id} />
 
       <div className="two-column">
         <section className="panel"><h3>Best weeks</h3><WeeksTable weeks={manager.bestWeeks} label="Best weeks" /></section>
