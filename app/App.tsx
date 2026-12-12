@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArchiveContext, type Archive } from "./archive";
 import { useJson } from "./data";
 import Home from "./Home";
+import Timeline from "./Timeline";
+import Rivalries from "./managers/Rivalries";
 import { PageFade, useTabIndicator } from "./motion";
 import Search from "./Search";
 import ThemeToggle from "./ThemeToggle";
@@ -22,7 +24,7 @@ import { useArchiveQuery } from "./useArchiveQuery";
 
 const tabs = ["Overview", "Standings", "Draft", "Matchups", "Transactions", "Settings"] as const;
 type Tab = (typeof tabs)[number];
-const views = ["home", "all-time", "season", "yearbook", "managers", "manager", "rivalry", "players", "player"] as const;
+const views = ["home", "timeline", "rivalries", "all-time", "season", "yearbook", "managers", "manager", "rivalry", "players", "player"] as const;
 type View = (typeof views)[number];
 
 // Season files are fetched on demand and kept for the rest of the visit.
@@ -31,7 +33,7 @@ const seasonCache = new Map<number, SeasonData>();
 // The data file each page offers in the footer.
 const downloads: Record<View, string> = {
   home: "index.json", "all-time": "all-time.json", season: "", yearbook: "", managers: "managers.json", manager: "managers.json",
-  rivalry: "games.json", players: "players.json", player: "players.json",
+  timeline: "games.json", rivalries: "all-time.json", rivalry: "games.json", players: "players.json", player: "players.json",
 };
 
 function LoadingArchive() {
@@ -92,7 +94,7 @@ export default function App() {
       target?.scrollIntoView({ block: "start", behavior: "instant" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [ready, league, view, year, tab, params.id, params.a, params.b]);
+  }, [ready, league, view, view === "timeline" ? null : year, tab, params.id, params.a, params.b]);
 
   useEffect(() => {
     fetch("./data/index.json")
@@ -181,6 +183,8 @@ export default function App() {
           : !season || season.year !== year ? <section className="panel" role="status"><h1>Opening {year}…</h1></section>
           : <Yearbook season={season} summary={summary} managerOf={managerOf} />;
       case "home": return <Home league={loaded} />;
+      case "timeline": return <Timeline league={loaded} year={year} onYear={value => navigate({ year: value })} />;
+      case "rivalries": return <Rivalries />;
       case "managers": return <ManagersIndex years={years} />;
       case "manager": return <ManagerPage key={params.id} id={params.id ?? firstManager} years={years} />;
       case "rivalry": {
@@ -224,7 +228,9 @@ export default function App() {
             <nav className="rail-nav" aria-label="Archive sections">
               {railButton("home", "Home", view === "home")}
               {railButton("all-time", "Record book", view === "all-time")}
-              {railButton("managers", "Managers", view === "managers" || view === "manager" || view === "rivalry")}
+              {railButton("managers", "Managers", view === "managers" || view === "manager")}
+              {railButton("rivalries", "Rivalries", view === "rivalries" || view === "rivalry")}
+              {railButton("timeline", "Timeline", view === "timeline")}
               {railButton("players", "Players", view === "players" || view === "player")}
             </nav>
             <select className="season-select" value={view === "season" ? year : ""} onChange={(event) => setYear(Number(event.target.value))} aria-label="Choose a season">

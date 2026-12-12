@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link, ManagerLink, SeasonLink, useArchive } from "./archive";
-import Badge from "./Badge";
+import { Link, ManagerLink, useArchive } from "./archive";
+import Championship from "./Championship";
+import { isFinal, matchupRoute } from "./history";
 import { useJson } from "./data";
 import { formatScore, whole } from "./format";
 import { CountUp } from "./motion";
@@ -36,7 +37,7 @@ function weekClassics(games: ArchiveGame[], week: number): Classic[] {
 /** Games worth a random pull: photo finishes, routs, shootouts and title games. */
 function classicPool(games: ArchiveGame[]): Classic[] {
   return games.flatMap((g): Classic[] => {
-    if (g.kind === "playoff" && (g.label === "Championship" || g.label === "Fantasy Super Bowl")) return [{ game: g, why: "Title game" }];
+    if (isFinal(g)) return [{ game: g, why: "Title game" }];
     if (g.kind === "consolation") return [];
     if (margin(g) < 1) return [{ game: g, why: "Photo finish" }];
     if (margin(g) > 80) return [{ game: g, why: "Rout" }];
@@ -46,6 +47,7 @@ function classicPool(games: ArchiveGame[]): Classic[] {
 }
 
 function GameCard({ classic }: { classic: Classic }) {
+  const { managers } = useArchive();
   const { game, why } = classic;
   const [a, b] = [...game.teams].sort((x, y) => y.score - x.score);
   return (
@@ -57,13 +59,13 @@ function GameCard({ classic }: { classic: Classic }) {
           <strong>{formatScore(team.score)}</strong>
         </div>
       ))}
-      <SeasonLink year={game.year} section="Matchups" week={game.week}>Open the week →</SeasonLink>
+      <Link to={matchupRoute(game, managers)}>Open box score →</Link>
     </article>
   );
 }
 
 export default function Home({ league }: { league: LeagueIndex }) {
-  const { managers, keyOf, open } = useArchive();
+  const { managers, open } = useArchive();
   const games = useJson<{ games: ArchiveGame[] }>("games.json");
   const all = games.data?.games ?? [];
   const liveWeek = nflWeek();
@@ -73,59 +75,31 @@ export default function Home({ league }: { league: LeagueIndex }) {
   const pool = useMemo(() => classicPool(all), [all]);
   const [random, setRandom] = useState<Classic | null>(null);
 
-  const seasons = [...league.seasons].sort((a, b) => a.year - b.year);
-  const latest = seasons[seasons.length - 1];
-  const championKey = keyOf(latest.year, latest.championTeamId);
-  const champion = championKey ? managers.get(championKey) : undefined;
-  const picks = seasons.reduce((n, s) => n + s.draftPicks, 0);
-  const firstRival = [...managers.values()].sort((a, b) => b.seasons.length - a.seasons.length);
+  const picks = league.seasons.reduce((n, s) => n + s.draftPicks, 0);
+  const total = league.seasons.reduce((n, s) => n + s.matchups, 0);
 
   return (
     <div className="home">
-      <section className="home-hero">
-        <div>
-          <p className="eyebrow">PacNation League Archive · {league.firstSeason}–{league.lastSeason}</p>
-          <h1>Every season. Every matchup. Every bad trade.</h1>
-          <p className="home-lede">The complete history of PacNation, preserved from NFL Fantasy: champions, rivalries, drafts and records from {league.seasonCount} seasons.</p>
-          <dl className="home-stats">
+      <Championship league={league} games={all} />
+      <section className="archive-totals">
+        <h2>Every season. Every matchup. Every bad trade.</h2>
+        <dl className="home-stats">
             <div><dt>Seasons</dt><dd><CountUp value={league.seasonCount} /></dd></div>
             <div><dt>Managers</dt><dd><CountUp value={managers.size} /></dd></div>
-            <div><dt>Games</dt><dd><CountUp value={all.length || 1339} format={(n) => whole.format(n)} /></dd></div>
+            <div><dt>Games</dt><dd><CountUp value={total} format={(n) => whole.format(n)} /></dd></div>
             <div><dt>Draft picks</dt><dd><CountUp value={picks} format={(n) => whole.format(n)} /></dd></div>
-          </dl>
-        </div>
-        <Link to={{ view: "season", year: latest.year, section: "Overview" }} className="reigning" label={`${latest.year} champion: ${latest.champion}`}>
-          <span className="reigning-label">Reigning champion</span>
-          <strong>{latest.champion}</strong>
-          {champion && <span className="reigning-manager"><Badge id={champion.id} name={champion.name} size="md" />{champion.label}</span>}
-          <span className="reigning-year">{latest.year}</span>
-        </Link>
-      </section>
-
-      <section aria-label="Champions by season" className="banner-row">
-        {seasons.map((season, i) => {
-          const key = keyOf(season.year, season.championTeamId);
-          return (
-            <Link key={season.year} to={{ view: "season", year: season.year, section: "Overview" }} className="pennant" label={`${season.year} champion: ${season.champion}`}>
-              <span className="pennant-inner" style={{ ["--i" as string]: i }}>
-                <b>{season.year}</b>
-                <small>{season.champion}</small>
-                {key && <em>{managers.get(key)?.name}</em>}
-              </span>
-            </Link>
-          );
-        })}
+        </dl>
       </section>
 
       <section className="entry-cards" aria-label="Start exploring">
-        <button className="entry-card" onClick={() => open({ view: "season", year: latest.year, section: "Standings", replay: 1 })}>
-          <span className="entry-kicker">Relive a season</span><strong>Replay {latest.year}, week by week</strong><small>Watch the standings race unfold to the title.</small>
+        <button className="entry-card" onClick={() => open({ view: "timeline" })}>
+          <span className="entry-kicker">League timeline</span><strong>{league.firstSeason} – {league.lastSeason} →</strong><small>Follow the dynasties, rule changes and records.</small>
         </button>
         <button className="entry-card" onClick={() => open({ view: "managers" })}>
-          <span className="entry-kicker">Find your manager</span><strong>{managers.size} careers, one page each</strong><small>Finish history, rivals, best weeks and draft habits.</small>
+          <span className="entry-kicker">Trophy cases</span><strong>{managers.size} manager careers →</strong><small>Explore every title and the teams that won them.</small>
         </button>
-        <button className="entry-card" onClick={() => open({ view: "rivalry", a: firstRival[0]?.id ?? "", b: firstRival[1]?.id ?? "" })}>
-          <span className="entry-kicker">Settle a rivalry</span><strong>Every head-to-head game</strong><small>Pick any two managers and see who really owns whom.</small>
+        <button className="entry-card" onClick={() => open({ view: "rivalries" })}>
+          <span className="entry-kicker">Rivalries</span><strong>Head-to-head heatmap →</strong><small>Pick a matchup to see every meeting.</small>
         </button>
       </section>
 

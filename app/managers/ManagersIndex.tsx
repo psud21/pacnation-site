@@ -9,7 +9,7 @@ export default function ManagersIndex({ years }: { years: number[] }) {
   return (
     <div className="content-stack">
       <header className="book-heading"><h1>Managers</h1></header>
-      <p className="method-note">{cards.length} managers across {years.length} seasons. Each strip shows a career, one cell per season: darker is a better final place, gaps are seasons not played.</p>
+      <p className="method-note">{cards.length} managers across {years.length} seasons. Each strip shows a career, one cell per season: gold marks titles and gaps mark seasons away.</p>
       <FinishLegend />
       <div className="manager-cards">
         {cards.map((manager) => {
