@@ -9,7 +9,7 @@ export default function ManagersIndex({ years }: { years: number[] }) {
   return (
     <div className="content-stack">
       <header className="book-heading"><h1>Managers</h1></header>
-      <p className="method-note">{cards.length} managers across {years.length} seasons. Each strip shows a career, one cell per season: gold marks titles and gaps mark seasons away.</p>
+      <p className="method-note">{cards.length} managers across {years.length} seasons. Each cell represents one season. Gaps mark seasons away.</p>
       <FinishLegend />
       <div className="manager-cards">
         {cards.map((manager) => {
@@ -25,7 +25,7 @@ export default function ManagersIndex({ years }: { years: number[] }) {
                 {titles > 0 && <span className="title-count">{titles} {titles === 1 ? "title" : "titles"}</span>}
               </span>
               <small>{manager.team}</small>
-              <small>{first === last ? first : `${first}–${last}`} · {manager.seasons.length} {manager.seasons.length === 1 ? "season" : "seasons"} · {wins}–{losses} regular season</small>
+              <small>{first === last ? first : `${first}–${last}`} · {manager.seasons.length} {manager.seasons.length === 1 ? "season" : "seasons"} · {wins}–{losses} reg.</small>
               <FinishStrip seasons={manager.seasons} years={years} compact />
             </Link>
           );

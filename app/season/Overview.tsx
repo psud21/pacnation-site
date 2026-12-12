@@ -1,25 +1,17 @@
 import { Link, TeamManagerLink } from "../archive";
+import { SeasonChampion } from "../Championship";
 import ShareButton from "../ShareButton";
 import { formatScore, isWinner, ordinal, recordLabel, score, whole } from "../format";
 import type { SeasonData, SeasonSummary } from "../types";
 
 export default function Overview({ season, summary, managerOf }: { season: SeasonData; summary: SeasonSummary; managerOf: (teamId: string) => string | undefined }) {
   const year = season.year;
-  const [champion, runnerUp] = season.placements;
+  const runnerUp = season.placements[1];
   const topScorer = [...season.standings].sort((a, b) => b.pointsFor - a.pointsFor)[0];
   return (
     <>
-      <section className="season-hero">
-        <div>
-          <p className="eyebrow">{year} champion</p>
-          <h1>{champion?.team ?? season.champion.team_name}</h1>
-          <p className="hero-subtitle">{champion?.manager ? `Managed by ${champion.manager}` : "PacNation champion"}</p>
-        </div>
-        <div className="trophy-block" aria-label={`${year} champion`}>
-          <span>Champion</span>
-          <strong>{year}</strong>
-          <small>PacNation</small>
-        </div>
+      <section className="history-lead">
+        <SeasonChampion season={summary} heading="h1" />
       </section>
 
       <section className="season-facts" aria-label="Season summary">

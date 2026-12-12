@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ArchiveContext, type Archive } from "./archive";
 import { useJson } from "./data";
 import Home from "./Home";
 import Timeline from "./Timeline";
 import Rivalries from "./managers/Rivalries";
-import { PageFade, useTabIndicator } from "./motion";
 import Search from "./Search";
 import ThemeToggle from "./ThemeToggle";
 import Yearbook from "./season/Yearbook";
@@ -126,7 +125,6 @@ export default function App() {
     return () => controller.abort();
   }, [year, view, ready, retry]);
 
-  const { nav: tabNav, indicator: tabIndicator } = useTabIndicator(`${view}-${tab}-${!!league}`);
   const managerNames = useMemo(() => new Map(season?.managers.map((m) => [m.teamId, m.manager]) ?? []), [season]);
   const managerOf = (teamId: string) => managerNames.get(teamId);
 
@@ -171,9 +169,8 @@ export default function App() {
         return (
           <>
             <div className="season-heading">{tab === "Overview" ? <p>{year} season</p> : <h1>{year} season</h1>}</div>
-            <nav className="section-tabs" aria-label="Season sections" ref={tabNav}>
+            <nav className="section-tabs" aria-label="Season sections">
               {tabs.map((item) => <button key={item} aria-pressed={item === tab} className={item === tab ? "active" : ""} onClick={() => navigate({ section: item, replay: null })}>{item}</button>)}
-              {tabIndicator}
             </nav>
             {seasonContent()}
           </>
@@ -201,7 +198,7 @@ export default function App() {
     }
   }
 
-  const railButton = (target: View, label: string, active: boolean) => (
+  const navButton = (target: View, label: string, active: boolean) => (
     <button className={`book-button ${active ? "active" : ""}`} aria-pressed={active} onClick={() => open({ view: target })}>{label}</button>
   );
   const download = view === "season" || view === "yearbook" ? `seasons/${year}.json` : downloads[view];
@@ -213,41 +210,29 @@ export default function App() {
         <header className="topbar">
           <button className="brand" onClick={() => open({ view: "home" })} aria-label="PacNation history home">
             <span className="brand-mark">PN</span>
-            <span><strong>PacNation</strong><small>League archive</small></span>
+            <strong>PacNation</strong>
           </button>
+          <nav className="archive-nav" aria-label="Archive sections">
+            {navButton("home", "Home", view === "home")}
+            {navButton("all-time", "Record book", view === "all-time")}
+            {navButton("managers", "Managers", view === "managers" || view === "manager")}
+            {navButton("rivalries", "Rivalries", view === "rivalries" || view === "rivalry")}
+            {navButton("timeline", "Timeline", view === "timeline")}
+            {navButton("players", "Players", view === "players" || view === "player")}
+          </nav>
+          <select className="season-select" value={view === "season" ? year : ""} onChange={(event) => setYear(Number(event.target.value))} aria-label="Choose a season">
+            <option value="" disabled>Seasons</option>
+            {league.seasons.map((item) => <option key={item.year} value={item.year}>{item.year}{view === "season" && item.year === year ? "" : " · " + item.champion}</option>)}
+          </select>
           <div className="topbar-tools">
             <Search league={loaded} />
             <ThemeToggle />
-            <div className="archive-range"><span>{league.firstSeason}</span><i /> <span>{league.lastSeason}</span></div>
           </div>
         </header>
 
         <div className="archive-layout" id="top">
-          <aside className="season-rail" aria-label="Season archive">
-            <p className="rail-label">Season archive</p>
-            <nav className="rail-nav" aria-label="Archive sections">
-              {railButton("home", "Home", view === "home")}
-              {railButton("all-time", "Record book", view === "all-time")}
-              {railButton("managers", "Managers", view === "managers" || view === "manager")}
-              {railButton("rivalries", "Rivalries", view === "rivalries" || view === "rivalry")}
-              {railButton("timeline", "Timeline", view === "timeline")}
-              {railButton("players", "Players", view === "players" || view === "player")}
-            </nav>
-            <select className="season-select" value={view === "season" ? year : ""} onChange={(event) => setYear(Number(event.target.value))} aria-label="Choose a season">
-              <option value="" disabled>Choose season</option>
-              {league.seasons.map((item) => <option key={item.year} value={item.year}>{item.year} season</option>)}
-            </select>
-            <div className="season-list">
-              {league.seasons.map((item) => (
-                <button key={item.year} aria-pressed={view === "season" && item.year === year} className={view === "season" && item.year === year ? "active" : ""} onClick={() => setYear(item.year)}>
-                  <span>{item.year}</span><small>{item.champion}</small>
-                </button>
-              ))}
-            </div>
-          </aside>
-
           <main className={`archive-main view-${view}`} id="main-content" tabIndex={-1}>
-            <PageFade routeKey={`${view}-${params.id ?? ""}-${params.a ?? ""}-${params.b ?? ""}-${view === "season" || view === "yearbook" ? year : ""}`}>{page()}</PageFade>
+            <Fragment key={`${view}-${params.id ?? ""}-${params.a ?? ""}-${params.b ?? ""}-${view === "season" || view === "yearbook" ? year : ""}`}>{page()}</Fragment>
           </main>
         </div>
         <footer>

@@ -37,7 +37,7 @@ export function PlayersSearch() {
         <p className="method-note">{whole.format(players.length)} NFL players drafted or started by a PacNation team, ranked by points scored as a starter across all seasons.</p>
         <div className="transaction-tools">
           <select value={position} onChange={(e) => setPosition(e.target.value)} aria-label="Position">{POSITIONS.map((p) => <option key={p}>{p}</option>)}</select>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search a player, e.g. Derrick Henry" aria-label="Search players" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search players" aria-label="Search players" />
         </div>
         <div className="table-scroll" role="region" aria-label="Players" tabIndex={0}>
           <table className="compact-table">

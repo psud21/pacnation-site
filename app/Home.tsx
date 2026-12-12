@@ -4,7 +4,6 @@ import Championship from "./Championship";
 import { isFinal, matchupRoute } from "./history";
 import { useJson } from "./data";
 import { formatScore, whole } from "./format";
-import { CountUp } from "./motion";
 import type { ArchiveGame, LeagueIndex } from "./types";
 
 type Classic = { game: ArchiveGame; why: string };
@@ -84,10 +83,10 @@ export default function Home({ league }: { league: LeagueIndex }) {
       <section className="archive-totals">
         <h2>Every season. Every matchup. Every bad trade.</h2>
         <dl className="home-stats">
-            <div><dt>Seasons</dt><dd><CountUp value={league.seasonCount} /></dd></div>
-            <div><dt>Managers</dt><dd><CountUp value={managers.size} /></dd></div>
-            <div><dt>Games</dt><dd><CountUp value={total} format={(n) => whole.format(n)} /></dd></div>
-            <div><dt>Draft picks</dt><dd><CountUp value={picks} format={(n) => whole.format(n)} /></dd></div>
+          <div><dt>Seasons</dt><dd>{whole.format(league.seasonCount)}</dd></div>
+          <div><dt>Managers</dt><dd>{whole.format(managers.size)}</dd></div>
+          <div><dt>Games</dt><dd>{whole.format(total)}</dd></div>
+          <div><dt>Draft picks</dt><dd>{whole.format(picks)}</dd></div>
         </dl>
       </section>
 

@@ -1,4 +1,24 @@
-import type { ArchiveGame, ManagerProfile } from "./types";
+import type { ArchiveGame, BookManager, HeadToHead, ManagerProfile } from "./types";
+
+/** Both heatmap axes come from the pairs still visible after applying both filters. */
+export function rivalryGrid(managers: BookManager[], pairs: HeadToHead[], minimum: number, selected: string) {
+  const records = new Map<string, Map<string, HeadToHead>>();
+  const opponents = new Set<string>();
+  for (const pair of pairs) {
+    const { managerId, opponentId, wins, losses, ties } = pair;
+    if (selected && managerId !== selected) continue;
+    if (managerId === opponentId || wins + losses + ties < minimum) continue;
+    const row = records.get(managerId) ?? new Map<string, HeadToHead>();
+    row.set(opponentId, pair);
+    records.set(managerId, row);
+    opponents.add(opponentId);
+  }
+  return {
+    rows: managers.filter(m => records.has(m.id)),
+    columns: managers.filter(m => opponents.has(m.id)),
+    records,
+  };
+}
 
 export function isFinal(game: ArchiveGame) {
   return game.kind === "playoff" && (game.label === "Championship" || game.label === "Fantasy Super Bowl");

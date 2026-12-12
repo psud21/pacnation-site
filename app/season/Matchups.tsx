@@ -141,8 +141,6 @@ export default function Matchups({ season, week, gameId, onWeek, onGame }: { sea
         </div>
         <div className="matchup-grid">
           {games.map((matchup) => {
-            const [a, b] = matchup.teams;
-            const total = (a.score ?? 0) + (b.score ?? 0);
             return (
               <button key={matchup.id} aria-pressed={active?.id === matchup.id} className={`matchup-card ${active?.id === matchup.id ? "active" : ""}`} onClick={() => choose(matchup.id)}>
                 {matchup.teams.map((team) => {
@@ -157,16 +155,10 @@ export default function Matchups({ season, week, gameId, onWeek, onGame }: { sea
                         {won && other && isUpset(team.teamId, other.teamId) && <small className="upset-badge">Upset</small>}
                         {star && <small className="top-scorer">Top: {star.player} {formatScore(star.points)}</small>}
                       </em>
-                      <strong>{formatScore(team.score)}</strong>
+                      <strong className={won ? "winning-score" : ""}>{formatScore(team.score)}</strong>
                     </span>
                   );
                 })}
-                {total > 0 && (
-                  <span className="margin-bar" aria-hidden="true">
-                    <i style={{ width: `${((a.score ?? 0) / total) * 100}%` }} className={isWinner(a, matchup.teams) ? "won" : ""} />
-                    <i style={{ width: `${((b.score ?? 0) / total) * 100}%` }} className={isWinner(b, matchup.teams) ? "won" : ""} />
-                  </span>
-                )}
               </button>
             );
           })}
