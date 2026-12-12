@@ -74,6 +74,9 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
 
   const career = book.data?.eras.all.careers.find((c) => c.managerId === id);
   const titles = manager.seasons.filter((s) => s.final === 1).length;
+  const careerPoints = manager.seasons.reduce((n, s) => n + s.pointsFor, 0);
+  const playoffPoints = (games.data?.games ?? []).filter((g) => g.kind === "playoff")
+    .reduce((n, g) => n + (g.teams.find((t) => t.managerId === id)?.score ?? 0), 0);
   const first = manager.seasons[0].year;
   const last = manager.seasons[manager.seasons.length - 1].year;
   const teams = [...new Set(manager.seasons.map((s) => s.team))];
@@ -90,6 +93,7 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
         <div><span>Titles</span><strong><CountUp value={titles} /></strong><small>{manager.titleGames} title {manager.titleGames === 1 ? "game" : "games"}</small></div>
         {career && <div><span>Regular season</span><strong>{career.wins}–{career.losses}{career.ties ? `–${career.ties}` : ""}</strong><small>{pct(career.wins, career.losses, career.ties)} win rate</small></div>}
         {career && <div><span>Playoffs</span><strong>{career.playoffWins}–{career.playoffLosses}</strong><small>bracket games only</small></div>}
+        <div><span>Points scored</span><strong>{score.format(careerPoints)}</strong><small>regular season{playoffPoints > 0 && `, plus ${score.format(playoffPoints)} in playoffs`}</small></div>
         {career && <div><span>Luck</span><strong>{signed(career.luck)}</strong><small>wins vs. {career.expectedWins.toFixed(1)} expected from all-play</small></div>}
       </section>
 
