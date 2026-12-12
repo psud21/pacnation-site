@@ -1,8 +1,9 @@
 import { Fragment, useLayoutEffect, useRef } from "react";
 import { Link, ManagerLink, SeasonLink, useArchive } from "./archive";
 import { useJson } from "./data";
-import { formatScore, ordinal } from "./format";
-import { isFinal, matchupRoute, titleRun } from "./history";
+import { SeasonChampion } from "./Championship";
+import { formatScore } from "./format";
+import { isFinal, matchupRoute } from "./history";
 import type { ArchiveGame, LeagueIndex } from "./types";
 
 // Editorial milestones from the archived Settings tabs. Avoid downloading every
@@ -31,7 +32,6 @@ export default function Timeline({ league, year, onYear }: { league: LeagueIndex
   const previous = years[index - 1];
   const people = [...managers.values()];
   const champ = managers.get(keyOf(year, season.championTeamId) ?? "");
-  const run = champ && titleRun(champ, year);
   const games = data?.games ?? [];
   const final = games.find(g => g.year === year && isFinal(g));
   const regular = games.filter(g => g.kind === "regular" && g.year === year);
@@ -75,15 +75,13 @@ export default function Timeline({ league, year, onYear }: { league: LeagueIndex
         <button disabled={index === years.length - 1} onClick={() => onYear(years[index + 1].year)} aria-label="Next season">→</button>
       </nav>
       <section className="history-lead" aria-live="polite">
-        <b>{year}</b>
-        <div>
-          <p className="eyebrow">{champ && <ManagerLink id={champ.id} />} · {run && ordinal(run.count)} title{run && run.streak > 1 && " · " + run.streak + " straight"}</p>
-          <h2>{season.champion}</h2>
+        <SeasonChampion season={season} heading="h2" />
+        <div className="history-links">
           {final && <Link to={matchupRoute(final, managers)}>
             {final.teams.slice().sort((a, b) => b.score - a.score).map(t => formatScore(t.score)).join(" – ")} vs {final.teams.find(t => t.managerId !== champ?.id)?.team} →
           </Link>}
+          <SeasonLink year={year}>Explore season →</SeasonLink>
         </div>
-        <SeasonLink year={year}>Explore season →</SeasonLink>
       </section>
       {error ? <p role="alert">{error} <button className="action" onClick={retry}>Try again</button></p>
         : !data ? <p role="status">Loading highlights…</p> :

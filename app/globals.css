@@ -13,32 +13,32 @@
   --text-lg: 18px;
 
   /* Surfaces */
-  --paper: #f3f0e8;        /* page background */
-  --card: #fffdf8;         /* panels */
-  --sunken: #e9e5db;       /* rail, segmented controls */
-  --wash: #eeeae2;         /* hover and selected fills, table headers */
-  --wash-soft: #f3efe3;    /* row hover */
+  --paper: #f5f6f8;        /* page background */
+  --card: #fff;         /* panels */
+  --sunken: #e9edf3;       /* segmented controls */
+  --wash: #f1f4f8;         /* hover and selected fills, table headers */
+  --wash-soft: #f6f8fb;    /* row hover */
 
   /* Ink */
-  --ink: #111827;
-  --muted: #555e65;
+  --ink: #101e35;
+  --muted: #56657a;
   --white: #ffffff;
 
   /* Lines */
-  --line: #d8d2c5;         /* borders */
-  --line-soft: #e4ded3;    /* dividers between rows */
-  --line-faint: #ebe6dc;   /* chart gridlines */
+  --line: #d9e0e9;         /* borders */
+  --line-soft: #e6ebf1;    /* dividers between rows */
+  --line-faint: #e9edf4;   /* chart gridlines */
   --line-control: #8c918f; /* form-control borders (>= 3:1) */
   --chart-context: #b9b2a3; /* de-emphasised chart marks (>= 2:1 on card) */
 
   /* Brand */
-  --navy: #0c1830;
-  --navy-2: #142544;
-  --gold: #d5a72c;
-  --gold-soft: #f2df9d;
-  --gold-wash: #f5eac6;    /* title and winner highlights */
+  --navy: #0c1e38;
+  --navy-2: #1a3557;
+  --gold: #edb648;
+  --gold-soft: #ffe3a2;
+  --gold-wash: #fff5de;    /* title and winner highlights */
   --on-gold: #0c1830;
-  --brand-ink: #0c1830;    /* navy-coloured text on light surfaces */
+  --brand-ink: var(--ink);    /* navy-coloured text on light surfaces */
   --emphasis: #0c1830;     /* hover, focus and active borders */
   --field: #ffffff;        /* form controls and chips */
   --chart-accent: #0c1830; /* the highlighted chart series */
@@ -54,9 +54,13 @@
   --win-ink: #465428;
 
   /* Shape */
-  --radius: 4px;
+  --radius: 7px;
   --radius-pill: 999px;
   --shadow-pop: 0 6px 18px rgba(12, 24, 48, .12);
+  --mast: 72px;
+  --pad: clamp(20px, 4vw, 72px);
+  --width: 1200px;
+  --lift: 0 2px 4px #0d213707, 0 8px 24px #0d213704;
 }
 
 /* Text floor: browser-default <small> is 80%; never let it drop below 12px. */
@@ -84,18 +88,6 @@ button {
 .site-shell {
   min-height: 100vh;
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  background: var(--navy);
-  color: white;
-  border-bottom: 4px solid var(--gold);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
 .brand {
   display: flex;
   align-items: center;
@@ -114,7 +106,7 @@ button {
   font-size: var(--text-lg);
   transform: skew(-5deg);
 }
-.brand strong, .brand small {
+.brand strong {
   display: block;
 }
 .brand strong {
@@ -123,126 +115,12 @@ button {
   text-transform: uppercase;
   font-size: var(--text-lg);
 }
-.brand small {
-  color: var(--on-navy-muted);
-  font-size: var(--text-xs);
-  letter-spacing: .13em;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
-.archive-range {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.archive-range i {
-  height: 1px;
-  background: var(--on-navy-line);
-  position: relative;
-}
-.archive-range i::after {
-  content: "";
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--gold);
-  top: -3px;
-  right: 0;
-}
-.archive-layout {
-  display: grid;
-  margin: 0 auto;
-}
-.season-rail {
-  border-right: 1px solid var(--line);
-  background: var(--sunken);
-  position: sticky;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-}
-.rail-label, .eyebrow {
+.eyebrow {
   margin: 0;
   color: var(--red);
   font-family: var(--font-mono);
   font-weight: 600;
   text-transform: uppercase;
-}
-.season-select {
-  display: none;
-}
-.season-list {
-  overflow-y: auto;
-  padding-right: 4px;
-}
-.season-list button {
-  width: 100%;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-.season-list button span {
-  font-weight: 600;
-}
-.season-list button:hover, .season-list button.active {
-  background: var(--navy);
-  color: white;
-}
-.archive-main {
-  min-width: 0;
-}
-.season-hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--navy);
-  color: white;
-  position: relative;
-  overflow: hidden;
-}
-.season-hero::after {
-  content: "";
-  position: absolute;
-  width: 270px;
-  height: 270px;
-  border: 44px solid rgba(255,255,255,.035);
-  border-radius: 50%;
-  right: 170px;
-  top: -85px;
-}
-.season-hero h1 {
-  max-width: 780px;
-  margin: 10px 0 8px;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: -.025em;
-}
-.hero-subtitle {
-  color: var(--on-navy-muted);
-  margin: 0;
-}
-.trophy-block {
-  flex: 0 0 150px;
-  aspect-ratio: 1;
-  background: var(--gold);
-  color: var(--on-gold);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 1;
-}
-.trophy-block span, .trophy-block small {
-  font-family: var(--font-mono);
-  text-transform: uppercase;
-}
-.trophy-block strong {
-  font-family: var(--font-display);
-  font-size: 42px;
-  line-height: 1.1;
 }
 .season-facts {
   display: grid;
@@ -277,14 +155,6 @@ button {
   cursor: pointer;
   border-bottom: 3px solid transparent;
   white-space: nowrap;
-}
-.section-tabs button:hover {
-  color: var(--red);
-}
-.section-tabs button.active {
-  border-color: var(--red);
-  color: var(--red);
-  font-weight: 600;
 }
 .content-stack {
   display: grid;
@@ -586,7 +456,7 @@ td:nth-child(2) {
 }
 .settings-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
@@ -669,7 +539,7 @@ input:focus-visible, select:focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 2px;
 }
-.topbar :focus-visible, footer :focus-visible {
+footer :focus-visible {
   outline-color: var(--gold);
 }
 .brand {
@@ -696,36 +566,9 @@ input:focus-visible, select:focus-visible {
 .archive-main:focus {
   outline: none;
 }
-.rail-label, .eyebrow {
+.eyebrow {
   font-size: var(--text-xs);
   letter-spacing: .1em;
-}
-.rail-label {
-  margin: 0 8px 12px;
-}
-.season-list button {
-  min-height: 49px;
-  grid-template-columns: 44px minmax(0,1fr);
-}
-.season-list button small {
-  color: var(--muted);
-}
-.season-list button:hover small, .season-list button.active small {
-  color: var(--on-navy);
-}
-.book-button {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
-  background: transparent;
-  font-size: var(--text-base);
-  font-weight: 700;
-}
-.book-button.active, .book-button:hover {
-  background: var(--navy);
-  color: var(--gold);
 }
 .book-heading {
   border-bottom: 4px solid var(--emphasis);
@@ -880,30 +723,10 @@ td small, th small {
   letter-spacing: 0;
   font-family: var(--font-archivo);
 }
-.season-hero {
-  padding: 32px;
-}
-.season-hero .eyebrow {
-  color: var(--gold);
-}
-.season-hero h1 {
-  line-height: 1.05;
-}
-.hero-subtitle {
-  font-size: var(--text-md);
-}
-.trophy-block {
-  width: 130px;
-  flex-basis: 130px;
-  transform: none;
-  box-shadow: none;
-}
-.trophy-block span, .trophy-block small {
-  font-size: var(--text-xs);
-  letter-spacing: .06em;
-}
 .season-facts {
-  margin-bottom: 28px;
+  border-radius: 0 0 12px 12px;
+  background: var(--card);
+  margin-bottom: 20px;
 }
 .season-facts small {
   font-size: var(--text-xs);
@@ -1041,7 +864,6 @@ footer a:hover {
 }
 html {
   scroll-behavior: auto;
-  scroll-padding-top: 92px;
 }
 h1, h2, h3 {
   font-family: var(--font-archivo), Arial, sans-serif;
@@ -1067,75 +889,6 @@ input:hover, select:hover {
 }
 .action:hover:not(:disabled) {
   background: var(--navy-2);
-}
-.topbar {
-  height: 72px;
-  padding: 0 28px;
-  border-bottom-width: 3px;
-}
-.archive-layout {
-  grid-template-columns: 228px minmax(0,1fr);
-  max-width: 1600px;
-}
-.archive-range {
-  font-family: var(--font-archivo);
-  font-size: var(--text-base);
-  letter-spacing: 0;
-  color: var(--on-navy-muted);
-}
-.archive-range i {
-  width: 40px;
-}
-.archive-range i::after {
-  display: none;
-}
-.season-rail {
-  top: 72px;
-  min-height: 0;
-  height: calc(100vh - 72px);
-  max-height: calc(100vh - 72px);
-  padding: 24px 14px;
-}
-.rail-label {
-  font-family: var(--font-archivo);
-  font-size: var(--text-base);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--muted);
-}
-.book-button {
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  padding: 10px 12px;
-}
-.season-list {
-  margin-top: 16px;
-  padding: 4px;
-  scrollbar-width: thin;
-}
-.season-list button {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-  padding: 12px 8px;
-}
-.season-list button span {
-  font-family: var(--font-archivo);
-  font-size: var(--text-base);
-}
-.season-list button small {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  font-size: var(--text-sm);
-  line-height: 1.35;
-}
-.archive-main {
-  padding: 28px clamp(20px,3vw,44px) 56px;
-  scroll-margin-top: 72px;
 }
 .panel {
   padding: 22px;
@@ -1299,17 +1052,6 @@ td small, th small {
 .section-tabs button:hover {
   background: var(--sunken);
 }
-.season-hero {
-  min-height: 0;
-  gap: 32px;
-}
-.season-hero::after {
-  display: none;
-}
-.season-hero h1 {
-  font-size: clamp(32px,4vw,52px);
-  overflow-wrap: anywhere;
-}
 .season-facts > div {
   min-height: 0;
   padding: 16px;
@@ -1451,8 +1193,12 @@ td small, th small {
   gap: 0 24px;
 }
 .settings-grid > div {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: baseline;
+  gap: 12px;
   min-height: 0;
-  padding: 16px 0;
+  padding: 14px 0;
   border: 0;
   border-top: 1px solid var(--line);
   justify-content: flex-start;
@@ -1464,7 +1210,8 @@ td small, th small {
   letter-spacing: 0;
 }
 .settings-grid strong {
-  margin-top: 8px;
+  margin: 0;
+  text-align: right;
   overflow-wrap: anywhere;
 }
 footer {
@@ -1482,25 +1229,13 @@ footer {
   .book-tools label:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
-  .archive-layout { grid-template-columns: 190px minmax(0,1fr); }
-  .archive-main { padding: 24px 20px 48px; }
   .season-facts, .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .trophy-block { display: none; }
   .season-facts > div { border-bottom: 1px solid var(--line); }
   .season-facts > div:nth-child(2n) { border-right: 0; }
   .record-grid, .draft-grid, .matchup-grid, .lineup-columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  html { scroll-padding-top: 16px; }
   button, a, input, select, summary { scroll-margin-top: 16px; }
-  .topbar { height: 64px; padding: 0 16px; position: static; }
-  .archive-range { display: none; }
-  .archive-layout { display: block; }
-  .season-rail { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; position: static; min-height: 0; height: auto; max-height: none; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .rail-label, .season-list { display: none; }
-  .season-select { display: block; font-size: var(--text-base); min-height: 44px; }
-  .book-button { padding: 10px; }
-  .archive-main { padding: 22px 16px 40px; scroll-margin-top: 0; }
   .content-stack { gap: 22px; }
   .panel { padding: 16px; }
   .book-heading { margin-bottom: -6px; }
@@ -1510,7 +1245,6 @@ footer {
   .career-table th:first-child { position: static; }
   .section-tabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2px 4px; margin: 14px 0 20px; padding-bottom: 4px; }
   .section-tabs button { padding: 10px 4px; }
-  .season-hero { padding: 24px; }
   .season-facts > div { padding: 14px; }
   .season-facts strong { font-size: var(--text-base); }
   .podium-grid { grid-template-columns: 1fr; }
@@ -1636,9 +1370,6 @@ footer {
 .podium-card.place-1 .archive-link:hover, .podium-card.place-1 .archive-link:focus-visible { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .archive-link { transition: none; } }
 
-/* Rail: three section buttons */
-.rail-nav { display: grid; gap: 4px; margin-bottom: 12px; }
-
 /* Page headings and summary tiles */
 .profile-heading { border-bottom: 4px solid var(--emphasis); padding-bottom: 14px; }
 .profile-heading h1 { margin: 4px 0 6px; }
@@ -1648,7 +1379,7 @@ footer {
 .stat-tiles > div { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border-right: 1px solid var(--line); }
 .stat-tiles > div:last-child { border-right: 0; }
 .stat-tiles > div > span { color: var(--muted); font-size: var(--text-xs); }
-.stat-tiles strong { font-size: 24px; font-weight: 750; letter-spacing: -.02em; }
+.stat-tiles strong { order: -1; font-size: clamp(22px, 2vw, 30px); font-weight: 800; line-height: 1.2; letter-spacing: -.04em; }
 .stat-tiles > div > small { color: var(--muted); font-size: var(--text-xs); }
 .compact-table td small, .compact-table th small { display: block; }
 .lineup-total { margin-left: 6px; color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
@@ -1714,13 +1445,11 @@ footer {
 .race-table th[scope="row"] { white-space: nowrap; }
 
 @media (max-width: 760px) {
-  .rail-nav { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
-  .rail-nav .book-button { justify-content: center; text-align: center; padding: 10px 4px; }
-  .season-select { grid-column: 1 / -1; }
   .stat-tiles { grid-template-columns: 1fr 1fr; }
   .stat-tiles > div { border-bottom: 1px solid var(--line); }
   .stat-tiles > div:nth-child(2n) { border-right: 0; }
   .stat-tiles strong { font-size: 20px; }
+  .stat-tiles > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   /* 16 seasons don't fit legibly at 12px: label every other year (each cell still names its year). */
   .finish-strip:not(.compact) .finish-col:nth-child(even) small { visibility: hidden; }
   .finish-cell { height: 28px; }
@@ -1749,15 +1478,9 @@ footer {
 .with-badge { display: inline-flex; align-items: center; gap: 8px; }
 h1.with-badge { gap: 14px; }
 
-/* Topbar search trigger */
-.topbar-tools { display: flex; align-items: center; gap: 18px; }
-.search-trigger { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px 0 12px; border: 1px solid var(--on-navy-line); border-radius: var(--radius); background: var(--navy-2); color: var(--on-navy); cursor: pointer; font-size: var(--text-sm); }
-.search-trigger:hover, .search-trigger:focus-visible { border-color: var(--gold); color: var(--white); }
-.search-trigger kbd { font-family: var(--font-mono); font-size: var(--text-xs); padding: 1px 6px; border-radius: 3px; background: var(--navy); color: var(--on-navy-muted); }
-
 /* Search dialog */
 .search-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(12, 24, 48, .45); display: grid; justify-items: center; align-items: start; padding: 10vh 16px 16px; }
-.search-dialog { width: min(640px, 100%); color: var(--ink); text-align: left; background: var(--card); border-radius: 8px; box-shadow: 0 24px 60px rgba(12, 24, 48, .35); overflow: hidden; }
+.search-dialog { width: min(640px, 100%); min-width: 0; color: var(--ink); text-align: left; background: var(--card); border-radius: 8px; box-shadow: 0 24px 60px rgba(12, 24, 48, .35); overflow: hidden; }
 .search-dialog input { width: 100%; height: 56px; border: 0; border-bottom: 1px solid var(--line); padding: 0 18px; font-size: var(--text-md); background: var(--card); color: var(--ink); outline: none; }
 .search-dialog ul { list-style: none; margin: 0; padding: 6px; max-height: min(60vh, 520px); overflow-y: auto; }
 .search-dialog li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; padding: 9px 10px; border-radius: var(--radius); cursor: pointer; }
@@ -1791,17 +1514,12 @@ h1.with-badge { gap: 14px; }
 
 /* Motion (only for people who haven't asked for less) */
 @media (prefers-reduced-motion: no-preference) {
-  .page-fade { animation: page-in .22s ease-out both; }
   @keyframes page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .finish-strip:not(.compact) .finish-col { animation: cell-in .35s ease-out both; animation-delay: calc(var(--i, 0) * 30ms); transform-origin: bottom; }
   @keyframes cell-in { from { opacity: 0; transform: scaleY(.4); } to { opacity: 1; transform: none; } }
-  .tab-indicator { transition: transform .22s ease, width .22s ease; }
   .replay-board li { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
   .replay-bar i { transition: width .45s ease; }
 }
-.section-tabs { position: relative; }
-.section-tabs .tab-indicator { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red); border-radius: 2px; pointer-events: none; }
-.section-tabs button.active { border-color: transparent; }
 
 /* Season replay */
 .replay-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0 4px; }
@@ -1834,9 +1552,6 @@ h1.with-badge { gap: 14px; }
 .matchup-card > span > em { display: grid; gap: 2px; }
 .top-scorer { color: var(--muted); font-size: var(--text-xs); font-weight: 400; }
 .upset-badge { display: inline-block; justify-self: start; margin-top: 2px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--alert-fill); color: var(--white); font-size: var(--text-xs); font-weight: 700; letter-spacing: .04em; }
-.margin-bar { display: flex !important; gap: 2px; height: 4px; padding: 0 !important; margin-top: 8px; border-top: 0 !important; }
-.margin-bar i { display: block; height: 100%; border-radius: 2px; background: var(--line); }
-.margin-bar i.won { background: var(--chart-accent); }
 
 /* Team-name history */
 .subheading { font-size: var(--text-md); margin: 18px 0 8px; }
@@ -1875,7 +1590,7 @@ h1.with-badge { gap: 14px; }
 @media print {
   @page { margin: 12mm; }
   body, html { background: white !important; }
-  .topbar, .season-rail, footer, .skip-link, .no-print, .search-backdrop { display: none !important; }
+  .topbar, footer, .skip-link, .no-print, .search-backdrop { display: none !important; }
   .archive-layout { display: block !important; }
   .archive-main { padding: 0 !important; }
   .yearbook { border: 0; padding: 0; border-radius: 0; }
@@ -1883,7 +1598,6 @@ h1.with-badge { gap: 14px; }
   .yearbook-draft { break-before: page; overflow: visible; }
   .yearbook-table { font-size: 7.5pt; }
   .yearbook-champion { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .page-fade { animation: none !important; }
 }
 
 /* Small screens */
@@ -1893,9 +1607,6 @@ h1.with-badge { gap: 14px; }
   .yearbook-columns { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
-  .topbar-tools { gap: 0; }
-  .search-trigger span, .search-trigger kbd { display: none; }
-  .search-trigger { width: 40px; justify-content: center; padding: 0; }
   .yearbook { padding: 18px; }
   .yearbook-podium { columns: 1; }
   .season-actions { text-align: left; }
@@ -1947,21 +1658,20 @@ h1.with-badge { gap: 14px; }
 /* ==========================================================================
    Dark theme. <html data-theme="dark"> is set before first paint by the
    script in index.html (saved choice, else the system setting). Screen only,
-   so the yearbook always prints light. Every pairing below was checked:
-   text >= 4.5:1, de-emphasised chart marks >= 2:1.
+   so the yearbook always prints light.
    ========================================================================== */
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --paper: #0e1319;
-    --card: #151b24;
-    --sunken: #1b232e;
-    --wash: #232c38;
-    --wash-soft: #1c2430;
-    --ink: #e9e7e2;
-    --muted: #a4adb8;
-    --line: #344051;
-    --line-soft: #283240;
+    --paper: #0a1220;
+    --card: #111e30;
+    --sunken: #1c2b40;
+    --wash: #1b2b40;
+    --wash-soft: #18283c;
+    --ink: #f1f5fa;
+    --muted: #adbed3;
+    --line: #2b3a50;
+    --line-soft: #223249;
     --line-faint: #222a35;
     --line-control: #6f7a89;
     --chart-context: #4d5868;
@@ -1976,10 +1686,14 @@ h1.with-badge { gap: 14px; }
     --win-ink: #b7d38a;
     --brand-ink: #c9d6f2;
     --emphasis: #8fa8d8;
-    --field: #1b232e;
+    --field: #142237;
     --tag-bg: #2a3240;
     --trade-line: #6d5a8f;
     --shadow-pop: 0 6px 18px rgba(0, 0, 0, .45);
+    --map-mid-low: #57383d;
+    --map-mid-high: #25425e;
+    --map-low: #873f39;
+    --map-high: #325d88;
   }
   :root[data-theme="dark"] body { background: var(--paper); color: var(--ink); }
 
@@ -2008,10 +1722,168 @@ h1.with-badge { gap: 14px; }
   :root[data-theme="dark"] .finish-cell.empty { box-shadow: inset 0 0 0 1px var(--line); }
   :root[data-theme="dark"] .tabbed-list button.active { box-shadow: 0 0 0 1px var(--line); }
   :root[data-theme="dark"] .search-backdrop { background: rgba(0, 0, 0, .6); }
-  :root[data-theme="dark"] .season-rail { background: var(--sunken); }
 }
 
-/* Theme toggle in the top bar */
-.theme-toggle { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--on-navy-line); border-radius: var(--radius); background: var(--navy-2); color: var(--on-navy); cursor: pointer; }
-.theme-toggle:hover, .theme-toggle:focus-visible { border-color: var(--gold); color: var(--white); }
-@media (max-width: 760px) { .theme-toggle { width: 40px; height: 40px; } }
+/* Archive navigation, typography and responsive data layouts */
+@media screen {
+  [data-theme=dark] .heatmap :is(.warm, .cool) { color: var(--ink); }
+  html { scroll-padding-top: var(--mast); }
+  .site-shell { display: flex; flex-direction: column; }
+  .site-shell > footer { margin-top: auto; }
+  .topbar { position: sticky; top: 0; background: var(--card); color: var(--ink); height: var(--mast); padding: 0 max(var(--pad), (100vw - var(--width)) / 2); gap: 14px; border-bottom: 1px solid var(--line); justify-content: start; display: flex; align-items: center; z-index: 20; }
+  .topbar :focus-visible { outline: 2px solid var(--emphasis); outline-offset: 1px; }
+  .brand { gap: 9px; flex-shrink: 0; color: inherit; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 4px; font-size: 17px; letter-spacing: -1px; }
+  .brand strong { letter-spacing: -.045em; font-size: 17px; }
+  .archive-nav { display: flex; align-items: stretch; height: 100%; margin: 0 auto; gap: clamp(8px,1.5vw,24px); }
+  .archive-nav .book-button { justify-content: center; position: relative; display: flex; align-items: center; padding: 0 3px; background: none; color: var(--muted); white-space: nowrap; width: auto; border: 0; font-weight: 600; letter-spacing: -.01em; font-size: var(--text-base); cursor: pointer; }
+  .archive-nav .book-button:focus-visible { outline-offset: -3px; }
+  .archive-nav .book-button:is(.active, :hover) { color: var(--ink); }
+  .archive-nav .book-button.active:after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--gold); }
+  .topbar-tools { gap: 6px; display: flex; align-items: center; }
+  .season-select, .theme-toggle, .search-trigger { display: flex; justify-content: center; align-items: center; color: var(--ink); margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); height: 38px; min-height: 38px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .season-select { padding: 0 8px; width: 111px; min-width: 0; text-overflow: ellipsis; }
+  .theme-toggle { width: 38px; }
+  .search-trigger { gap: 8px; padding: 0 10px; }
+  .search-trigger kbd { padding: 1px 6px; font: 500 var(--text-xs) var(--font-mono); border-radius: 4px; background: var(--wash); color: var(--muted); }
+  .theme-toggle:is(:hover, :focus-visible), .search-trigger:is(:hover, :focus-visible), .season-select:hover { background: var(--wash); color: var(--ink); border-color: var(--line); }
+  .archive-layout { width: 100%; max-width: calc(var(--width) + 2 * var(--pad)); margin: 0 auto; }
+  .archive-main { padding: 30px var(--pad) 56px; scroll-margin-top: 0; min-width: 0; }
+  .book-index { top: var(--mast); border-bottom: 1px solid var(--line); gap: 8px; }
+  .book-index a, .share-button { border-radius: var(--radius); }
+  .record-book section[id] { scroll-margin-top: 70px; }
+  .section-tabs { border-bottom: 1px solid var(--line); gap: 4px; margin: 12px 0 20px; }
+  .section-tabs button { border: 0; border-radius: 6px 6px 0 0; color: var(--muted); font-weight: 600; }
+  .section-tabs button.active { box-shadow: inset 0 -3px var(--gold); background: var(--card); color: var(--ink); }
+  @media (max-width: 1100px) {
+    .search-trigger span, .search-trigger kbd { display: none; }
+    .search-trigger { width: 38px; padding: 0; }
+    .archive-nav { gap: 10px; }
+  }
+  @media (max-width: 965px) {
+    :root { --mast: 100px; --pad: 20px; }
+    .topbar { display: grid; grid-template-columns: 1fr auto auto; grid-template-rows: 56px 43px; gap: 0 8px; }
+    .archive-nav { grid-row: 2; grid-column: 1/-1; justify-content: space-between; width: 100%; gap: 0; overflow-x: auto; scrollbar-width: none; }
+    .archive-nav .book-button { min-height: 40px; justify-content: center; padding: 0 5px; }
+    .season-select { grid-row: 1; grid-column: 2; }
+    .topbar-tools { grid-row: 1; grid-column: 3; }
+    .archive-main { padding-top: 20px; }
+  }
+  @media (max-width: 600px) {
+    :root { --pad: 14px; }
+    .brand { gap: 6px; }
+    .brand-mark { width: 30px; height: 30px; font-size: 15px; }
+    .brand strong { font-size: 15px; }
+    .theme-toggle, .search-trigger { border: 0; width: 36px; }
+    .topbar-tools { gap: 0; }
+    .season-select { width: 94px; font-size: 13px; }
+    .archive-nav .book-button { font-size: clamp(12px,3.2vw,14px); padding: 0 2px; }
+    .archive-main { padding-top: 16px; }
+    .section-tabs button { font-size: 13px; border-radius: 6px; min-height: 40px; }
+    .section-tabs { border-bottom: 0; }
+  }
+  @media (max-width: 365px) {
+    .topbar { column-gap: 2px; }
+  }
+  .panel, .manager-card, .entry-card, .stat-tiles, .classic-card, .yearbook { border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--lift); }
+  .book-heading, .profile-heading { border-bottom: 1px solid var(--line); padding-bottom: 14px; margin: 0; }
+  .book-heading h1, .profile-heading h1, .season-heading :is(h1, p) { font: 800 clamp(28px,3.2vw,42px)/1.1 var(--font-archivo); letter-spacing: -.045em; }
+  .content-stack { gap: 20px; }
+  .view-managers .content-stack { gap: 14px; }
+  .view-managers .method-note, .view-managers .finish-legend { margin: 0; }
+  .manager-card { padding: 20px; gap: 7px; align-content: start; grid-template-rows: auto auto 1fr auto; }
+  .manager-card-head { align-items: center; }
+  .manager-card-head strong { font-weight: 750; font-size: 18px; letter-spacing: -.025em; }
+  .title-count { border-radius: 5px; padding: 3px 8px; }
+  .entry-kicker, .classic-card .eyebrow, .champion-list .champion-year { color: var(--muted); }
+  table, .stat-tiles { font-variant-numeric: tabular-nums; }
+  .title-replay .archive-link:not(:hover), .title-copy .archive-link:not(:hover) { text-decoration: none; }
+  td .archive-link { font-weight: 650; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); }
+  .view-players .compact-table :is(td, th):not(:first-child) { text-align: right; }
+  .view-players .compact-table td.numeric { font-weight: 700; }
+  .view-players .compact-table { min-width: 0; }
+  .view-players .transaction-tools { grid-template-columns: minmax(78px,19%) minmax(0,1fr); gap: 10px; }
+  .view-players .transaction-tools input { min-width: 0; }
+  @media (max-width: 600px) {
+    .panel { padding: 14px; }
+    .view-players .compact-table :is(td, th) { padding: 10px 4px; letter-spacing: 0; font-size: 13px; white-space: nowrap; }
+    .view-players .compact-table th { font-size: 12px; text-transform: none; }
+    .view-players .compact-table td:first-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+    .season-standings table { min-width: 0; }
+    .season-standings :is(td, th) { padding: 10px 6px; white-space: nowrap; font-size: 13px; }
+    .season-standings th { font-size: 12px; letter-spacing: 0; text-transform: none; }
+    .season-standings :is(th, td):first-child { width: 48px; min-width: 48px; max-width: 48px; white-space: normal; }
+    .season-standings :is(th, td):nth-child(2) { left: 48px; min-width: 125px; width: 125px; max-width: 125px; white-space: normal; overflow-wrap: anywhere; }
+  }
+  .book-tools, .transaction-tools, .field-label { margin-bottom: 16px; }
+  .transaction-list article:not(.trade-card), .draft-pick { padding-block: 14px; }
+  .field-label :is(input, select), .book-tools :is(input, select), .transaction-tools :is(input, select), .rivalry-pickers select {
+    min-height: 44px; border: 1px solid var(--line-control); padding-inline: 12px; background: var(--field); color: var(--ink);
+  }
+  :is(input, select, button, a):focus-visible { outline: 2px solid var(--emphasis); outline-offset: 2px; }
+  :is(.title-cover, .duel, .history-lead, .plaque, footer) :focus-visible { outline-color: var(--banner); }
+  .topbar .search-dialog input:focus-visible { outline-offset: -3px; }
+  .search-dialog li.active { box-shadow: inset 3px 0 var(--emphasis); }
+  .season-actions { margin-bottom: 20px; }
+  .yearbook-cover h1 { font: 800 clamp(28px, 4vw, 52px)/1.1 var(--font-archivo); letter-spacing: -.045em; }
+  .yearbook-champion { max-width: 100%; margin-bottom: 12px; overflow-wrap: anywhere; }
+  .yearbook-champion strong { font: 800 clamp(22px, 3vw, 32px)/1.15 var(--font-archivo); letter-spacing: -.035em; }
+  .matchup-card strong, .playoff-game > div strong { color: var(--muted); font-weight: 550; font-variant-numeric: tabular-nums; }
+  .matchup-card .winning-score, .playoff-game > .winner strong { color: var(--ink); font-weight: 800; }
+  .playoff-game .winner { background: transparent; }
+  .win-badge { display: inline-block; width: fit-content; margin: 0 0 0 6px; color: var(--muted); }
+  .matchup-card .win-badge { margin: 0; }
+  .rivalry-pickers .action { background: var(--wash); color: var(--ink); border: 1px solid var(--line); height: 44px; }
+  .rivalry-pickers .action:hover:not(:disabled) { color: var(--card); background: var(--ink); }
+  .rivalry-table :is(th, td):not(:first-child) { text-align: right; }
+  .rivalry-table td strong { font-size: var(--text-md); }
+  .rivalry-table .winner-cell strong::after { content: none; }
+  .rivalry-table .winner-cell strong::before { content: "✓ "; color: var(--win-ink); }
+  .duel-results { align-items: end; }
+  .view-rivalry .duel h1 { line-height: 1.1; }
+  @media (max-width: 760px) {
+    .rivalry-pickers select { padding-inline: 6px; }
+    .rivalry-table { min-width: 0; }
+    .rivalry-table :is(th, td) { padding: 10px 4px; white-space: normal; font-size: 12px; }
+    .rivalry-table td small { font-size: 12px; overflow-wrap: anywhere; }
+    .rivalry-table td strong { font-size: 13px; white-space: nowrap; }
+    .yearbook-actions { font-size: 14px; }
+    .yearbook-actions .action { padding: 8px; }
+    .settings-grid span { overflow-wrap: anywhere; }
+  }
+  .manager-card .finish-strip { align-self: end; }
+  .manager-card small { font-size: 13px; }
+  .manager-card small + small { font-size: 12px; }
+  .career-table th .archive-link { color: var(--ink); text-decoration: none; }
+  .career-table th .archive-link:hover { text-decoration: underline; }
+  .view-players td a:hover { text-decoration: underline; }
+  .title-tally li { border-radius: 8px; background: var(--card); }
+  .title-tally b { border-radius: 5px; background: var(--gold-soft); }
+  @media (max-width: 760px) {
+    .book-tools { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .book-tools label:first-child { grid-column: 1/-1; }
+    .book-tools label, .book-tools label select { min-width: 0; width: 100%; }
+    .book-tools label select { font-size: 13px; text-overflow: ellipsis; padding: 0 6px; }
+    .career-table { min-width: 0; }
+    .career-table :is(th, td) { padding: 10px 6px; font-size: 13px; white-space: nowrap; }
+    .career-table th:first-child { position: sticky; min-width: 140px; max-width: 140px; width: 140px; white-space: normal; overflow-wrap: anywhere; }
+    .career-table th small { font-size: 12px; white-space: normal; }
+    .career-table tbody th { font-size: 14px; }
+  }
+  @media (max-width: 369px) {
+    .archive-nav .book-button:first-child { display: none; }
+    .archive-nav { gap: 0; }
+    .brand strong { display: none; }
+    .book-tools { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .round-picker, .week-picker { display: flex; width: 100%; gap: 4px; justify-content: center; margin-bottom: 14px; --cols: 8; }
+    :is(.round-picker, .week-picker):has(> :nth-child(17)) { --cols: 9; }
+    .round-picker button, .week-picker button { min-width: 0; flex: 0 0 calc((100% + 4px) / var(--cols) - 4px); padding: 0 1px; min-height: 38px; font-size: 12px; }
+    @media (max-width: 359px) {
+      .round-picker, .week-picker { --cols: 6; }
+      .round-picker:has(> :nth-child(15):last-child) { --cols: 5; }
+      :is(.round-picker, .week-picker):has(> :nth-child(17)) { --cols: 6; }
+    }
+  }
+}

@@ -2,7 +2,28 @@ import { useEffect, useState } from "react";
 import { Link, ManagerLink, SeasonLink, useArchive } from "./archive";
 import { formatScore, ordinal } from "./format";
 import { championGames, isFinal, matchupRoute, titleRun, type Meeting } from "./history";
-import type { ArchiveGame, LeagueIndex } from "./types";
+import type { ArchiveGame, LeagueIndex, SeasonSummary } from "./types";
+
+/** Shared title and regular-season record on the timeline and season overview. */
+export function SeasonChampion({ season, heading: Heading }: { season: SeasonSummary; heading: "h1" | "h2" }) {
+  const { managers, keyOf } = useArchive();
+  const champ = managers.get(keyOf(season.year, season.championTeamId) ?? "");
+  const record = champ?.seasons.find(s => s.year === season.year);
+  const run = champ && titleRun(champ, season.year);
+  return (
+    <>
+      <b>{season.year}</b>
+      <div>
+        <p className="eyebrow">PacNation champion</p>
+        <Heading>{season.champion}</Heading>
+        {champ && run && <p className="champion-details">
+          <ManagerLink id={champ.id} /> · {ordinal(run.count)} title{run.streak > 1 && " · " + run.streak + " straight"}
+          {record && <> · {record.wins}–{record.losses}{record.ties ? "–" + record.ties : ""} regular season</>}
+        </p>}
+      </div>
+    </>
+  );
+}
 
 /** One mark for the championship banner and the smaller trophy case plaques. */
 export function Cup() {
@@ -37,16 +58,6 @@ function Replay({ series, year }: { series: Meeting[]; year: number }) {
 
   return (
     <div className="title-replay">
-      <div className="title-tools">
-        <button className="action" aria-label={playing ? "Pause" : index === last ? "Replay " + year + " champion’s games" : "Resume"} disabled={last === 0} onClick={() => {
-          if (index === last) setIndex(0);
-          setPlaying(!playing);
-        }}>{playing ? "Ⅱ Pause" : index === last ? "▶ Replay " + year : "▶ Resume"}</button>
-        <button disabled={!index} aria-label="Previous week" onClick={() => seek(index - 1)}>←</button>
-        <button disabled={index === last} aria-label="Next week" onClick={() => seek(index + 1)}>→</button>
-        <Link to={matchupRoute(game, managers)}>Box score →</Link>
-        <Link to={{ view: "season", year, section: "Standings", replay: 1 }}>Standings race →</Link>
-      </div>
       <div className="title-score" aria-live={playing ? "off" : "polite"} aria-atomic="true">
         <p className="eyebrow">{isFinal(game) ? "Championship" : game.label || "Regular season"} · Week {game.week}</p>
         {[a, b].map(t => <div className={t.score === Math.max(a.score, b.score) && margin !== 0 ? "leading" : ""} key={t.managerId}>
@@ -60,6 +71,16 @@ function Replay({ series, year }: { series: Meeting[]; year: number }) {
           return <button key={g.week} title={label} aria-label={label} aria-pressed={index === i}
             className={m > 0 ? "won" : ""} onClick={() => seek(i)}>{result[0]}</button>;
         })}
+      </div>
+      <div className="title-tools">
+        <button className="action" aria-label={playing ? "Pause" : index === last ? "Replay " + year + " champion’s games" : "Resume"} disabled={last === 0} onClick={() => {
+          if (index === last) setIndex(0);
+          setPlaying(!playing);
+        }}>{playing ? "Ⅱ Pause" : index === last ? "▶ Replay " + year : "▶ Resume"}</button>
+        <button disabled={!index} aria-label="Previous week" onClick={() => seek(index - 1)}>←</button>
+        <button disabled={index === last} aria-label="Next week" onClick={() => seek(index + 1)}>→</button>
+        <Link to={matchupRoute(game, managers)}>Box score →</Link>
+        <Link to={{ view: "season", year, section: "Standings", replay: 1 }}>Standings race →</Link>
       </div>
     </div>
   );

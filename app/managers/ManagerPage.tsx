@@ -6,7 +6,6 @@ import { isFinal, matchupRoute, meetingsFor } from "../history";
 import FinishStrip, { FinishLegend } from "../charts/FinishStrip";
 import { useJson } from "../data";
 import { formatScore, ordinal, score } from "../format";
-import { CountUp } from "../motion";
 import ShareButton from "../ShareButton";
 import TopPlayers from "./TopPlayers";
 import type { ArchiveGame, ManagerWeek, RecordBookData } from "../types";
@@ -94,7 +93,7 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
       </header>
 
       <section className="stat-tiles" aria-label="Career summary">
-        <div><span>Titles</span><strong><CountUp value={titles} /></strong><small>{manager.titleGames} title {manager.titleGames === 1 ? "game" : "games"}</small></div>
+        <div><span>Titles</span><strong>{titles}</strong><small>{manager.titleGames} title {manager.titleGames === 1 ? "game" : "games"}</small></div>
         {career && <div><span>Regular season</span><strong>{career.wins}–{career.losses}{career.ties ? `–${career.ties}` : ""}</strong><small>{pct(career.wins, career.losses, career.ties)} win rate</small></div>}
         {career && <div><span>Playoffs</span><strong>{career.playoffWins}–{career.playoffLosses}</strong><small>bracket games only</small></div>}
         <div><span>Points scored</span><strong>{score.format(careerPoints)}</strong><small>regular season{playoffPoints > 0 && `, plus ${score.format(playoffPoints)} in playoffs`}</small></div>
