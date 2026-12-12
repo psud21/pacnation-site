@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ManagerLink, PlayerLink, RivalryLink, SeasonLink } from "./archive";
+import { Link, ManagerLink, PlayerLink, RivalryLink, SeasonLink } from "./archive";
 import Tabbed from "./Tabbed";
 import { useJson } from "./data";
 import { formatScore } from "./format";
@@ -202,7 +202,7 @@ export default function RecordBook({ onSeason }: { onSeason: (year: number) => v
       </section>
 
       <section id="head-to-head" className="panel">
-        <div className="section-heading"><h2>Head to head</h2></div>
+        <div className="section-heading"><h2>Head to head</h2><Link to={{ view: "rivalries" }}>Open league heatmap →</Link></div>
         <label className="field-label">
           View from
           <select value={activeManager} onChange={(e) => setSelectedManager(e.target.value)}>

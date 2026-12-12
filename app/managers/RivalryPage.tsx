@@ -1,12 +1,11 @@
 import { useMemo } from "react";
-import { Link, ManagerLink, SeasonLink, useArchive } from "../archive";
+import { Link, ManagerLink, useArchive } from "../archive";
 import Badge from "../Badge";
 import ShareButton from "../ShareButton";
 import { useJson } from "../data";
 import { formatScore } from "../format";
+import { isFinal, matchupRoute, meetingsFor, type Meeting } from "../history";
 import type { ArchiveGame } from "../types";
-
-type Meeting = { game: ArchiveGame; a: ArchiveGame["teams"][number]; b: ArchiveGame["teams"][number] };
 
 const kindLabel = (game: ArchiveGame) => (game.kind === "playoff" ? game.label ?? "Playoffs" : game.kind === "consolation" ? "Consolation" : "Regular season");
 
@@ -14,15 +13,7 @@ const kindLabel = (game: ArchiveGame) => (game.kind === "playoff" ? game.label ?
 export default function RivalryPage({ a, b, onChange }: { a: string; b: string; onChange: (a: string, b: string) => void }) {
   const { managers } = useArchive();
   const games = useJson<{ games: ArchiveGame[] }>("games.json");
-  const meetings = useMemo<Meeting[]>(() => {
-    const list: Meeting[] = [];
-    for (const game of games.data?.games ?? []) {
-      const ta = game.teams.find((t) => t.managerId === a);
-      const tb = game.teams.find((t) => t.managerId === b);
-      if (ta && tb && a !== b) list.push({ game, a: ta, b: tb });
-    }
-    return list.reverse(); // newest first
-  }, [games.data, a, b]);
+  const meetings = useMemo(() => meetingsFor(games.data?.games ?? [], a, b), [games.data, a, b]);
 
   const options = [...managers.values()].sort((x, y) => x.label.localeCompare(y.label));
   const left = managers.get(a);
@@ -35,13 +26,21 @@ export default function RivalryPage({ a, b, onChange }: { a: string; b: string; 
     return t;
   }, { a: 0, b: 0, ties: 0, aPoints: 0, bPoints: 0 });
   const reg = tally(regular);
-  const playoffs = tally(meetings.filter((m) => m.game.kind === "playoff"));
+  const bracket = meetings.filter(m => m.game.kind === "playoff");
+  const playoffs = tally(bracket);
+  const closest = [...meetings].sort((x, y) => Math.abs(x.margin) - Math.abs(y.margin))[0];
+  const title = bracket.filter(m => isFinal(m.game)).at(-1);
+  const featured = title ?? bracket.at(-1);
+  const highlights = [
+    { label: closest && isFinal(closest.game) ? "Closest finish · Title game" : "Closest finish", meeting: closest },
+    { label: title ? "Last title meeting" : "Last playoff meeting", meeting: featured === closest ? undefined : featured },
+  ];
   const biggest = (side: "a" | "b") => [...meetings].filter((m) => (side === "a" ? m.a.score > m.b.score : m.b.score > m.a.score))
     .sort((x, y) => Math.abs(y.a.score - y.b.score) - Math.abs(x.a.score - x.b.score))[0];
 
   const row = (m: Meeting) => (
     <tr key={`${m.game.year}-${m.game.week}`}>
-      <td><SeasonLink year={m.game.year} section="Matchups" week={m.game.week}>{m.game.year} W{m.game.week}</SeasonLink>{m.game.kind !== "regular" && <small>{kindLabel(m.game)}</small>}</td>
+      <td><Link to={matchupRoute(m.game, managers)}>{m.game.year} W{m.game.week}</Link>{m.game.kind !== "regular" && <small>{kindLabel(m.game)}</small>}</td>
       <td className={m.a.score > m.b.score ? "winner-cell" : ""}><strong>{formatScore(m.a.score)}</strong><small>{m.a.team}</small></td>
       <td className={m.b.score > m.a.score ? "winner-cell" : ""}><strong>{formatScore(m.b.score)}</strong><small>{m.b.team}</small></td>
       <td className="numeric">{formatScore(Math.abs(m.a.score - m.b.score))}</td>
@@ -51,7 +50,7 @@ export default function RivalryPage({ a, b, onChange }: { a: string; b: string; 
     <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
       <table className="compact-table rivalry-table">
         <thead><tr><th scope="col">Week</th><th scope="col">{left?.name ?? "Manager"}</th><th scope="col">{right?.name ?? "Opponent"}</th><th scope="col">Margin</th></tr></thead>
-        <tbody>{list.map(row)}</tbody>
+        <tbody>{[...list].reverse().map(row)}</tbody>
       </table>
     </div>
   );
@@ -60,14 +59,18 @@ export default function RivalryPage({ a, b, onChange }: { a: string; b: string; 
     <div className="content-stack profile">
       <header className="profile-heading">
         <div className="heading-row">
-          <p className="eyebrow">Rivalry</p>
+          <Link to={{ view: "rivalries" }}>← All rivalries</Link>
           {a !== b && left && right && <ShareButton path={`rivalry/${[a, b].sort().join("--")}`} title={`${left.label} vs ${right.label}`} />}
         </div>
-        <h1 className="rivalry-title">
-          <span className="with-badge">{left && <Badge id={left.id} name={left.name} size="lg" />}{left?.label ?? "?"}</span>
-          <span className="versus-word">vs</span>
-          <span className="with-badge">{right && <Badge id={right.id} name={right.name} size="lg" />}{right?.label ?? "?"}</span>
-        </h1>
+        <div className="duel">
+          <p className="eyebrow">Regular season · {regular.length} games{reg.ties > 0 && " · " + reg.ties + " tied"}</p>
+          <h1>
+            <span>{left && <Badge id={left.id} name={left.name} size="lg" />}{left?.label ?? "?"}</span>
+            <b>{reg.a} <em>vs</em> {reg.b}</b>
+            <span>{right && <Badge id={right.id} name={right.name} size="lg" />}{right?.label ?? "?"}</span>
+          </h1>
+          {regular.length > 0 && <div className="duel-bar" aria-hidden="true"><i style={{ flex: reg.a }} /><i style={{ flex: reg.ties }} /><i style={{ flex: reg.b }} /></div>}
+        </div>
         <div className="rivalry-pickers">
           <label>Manager<select value={a} onChange={(e) => onChange(e.target.value, b)}>{options.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}</select></label>
           <button className="action" onClick={() => onChange(b, a)} aria-label="Swap sides">⇄</button>
@@ -80,10 +83,30 @@ export default function RivalryPage({ a, b, onChange }: { a: string; b: string; 
         : a === b ? <section className="panel"><p>Choose two different managers.</p></section>
         : !meetings.length ? <section className="panel"><p>{left?.name} and {right?.name} never played each other. <Link to={{ view: "manager", id: a }}>See {left?.name}'s rivals</Link>.</p></section>
         : <>
+          <section className="panel">
+            <div className="section-heading"><h2>Every meeting</h2><span>Oldest to newest</span></div>
+            <div className="duel-results">
+              {meetings.map(({ game, a: ta, b: tb, margin }) => {
+                const label = game.year + " W" + game.week + " · " + kindLabel(game) + " · " + ta.team + " " + formatScore(ta.score) + " – " + formatScore(tb.score) + " " + tb.team;
+                return <span key={game.year + "-" + game.week} title={label}>
+                  <Link className={margin > 0 ? "left-win" : margin < 0 ? "right-win" : "draw"} to={matchupRoute(game, managers)} label={label}>
+                    {margin === 0 ? "=" : margin > 0 ? "W" : "L"}
+                  </Link>
+                </span>;
+              })}
+            </div>
+            <p className="method-note">W and L are from {left?.label}’s side, including playoffs and consolation. Select a result to open its box score.</p>
+            <div className="duel-highlights">
+              {highlights.map(({ label, meeting: m }) => m && <Link key={label} to={matchupRoute(m.game, managers)} className="duel-feature">
+                <span className="eyebrow">{label} · {m.game.year} W{m.game.week}</span>
+                <strong>{formatScore(m.a.score)} – {formatScore(m.b.score)} →</strong>
+                <small>{m.margin ? (m.margin > 0 ? left?.label : right?.label) + " won by " + formatScore(Math.abs(m.margin)) : "Tie"}</small>
+              </Link>)}
+            </div>
+          </section>
           <section className="stat-tiles" aria-label="Rivalry summary">
-            <div><span>Regular season</span><strong>{reg.a}–{reg.b}{reg.ties ? `–${reg.ties}` : ""}</strong><small>{left?.name}'s record in {regular.length} games</small></div>
-            <div><span>Playoffs</span><strong>{playoffs.a + playoffs.b ? `${playoffs.a}–${playoffs.b}` : "—"}</strong><small>{playoffs.a + playoffs.b ? "bracket meetings" : "never met in the bracket"}</small></div>
-            <div><span>Average score</span><strong>{formatScore(reg.aPoints / Math.max(1, regular.length))}</strong><small>vs {formatScore(reg.bPoints / Math.max(1, regular.length))}, regular season</small></div>
+            <div><span>Playoffs</span><strong>{bracket.length ? `${playoffs.a}–${playoffs.b}${playoffs.ties ? `–${playoffs.ties}` : ""}` : "—"}</strong><small>{bracket.length ? "bracket meetings" : "never met in the bracket"}</small></div>
+            <div><span>Average score</span><strong>{formatScore(regular.length ? reg.aPoints / regular.length : null)}</strong><small>vs {formatScore(regular.length ? reg.bPoints / regular.length : null)}, regular season</small></div>
             {(["a", "b"] as const).map((side) => {
               const game = biggest(side);
               const who = side === "a" ? left : right;

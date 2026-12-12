@@ -17,6 +17,7 @@ npm ci
 npm run dev       # http://localhost:5173
 npm run build     # type-check, build to dist/, then generate dist/share/ pages
 npm run preview   # serve dist/
+node --experimental-strip-types --test tests/history.test.mjs  # verify replays, rivalries and box score links
 ```
 
 ## Deploy
@@ -57,14 +58,16 @@ the archive repository's CI can confirm the published site matches the archive.
 | `index.html` | Page shell, meta tags and fonts |
 | `app/main.tsx` | Mounts the app |
 | `app/App.tsx` | Layout, rail and routing; loads `index.json`, `managers.json` and season files |
-| `app/Home.tsx` | Home page: champion hero, championship banners, entry cards, this-week classics, random classic |
+| `app/Home.tsx` | Home page with the championship replay, archive totals and classic games |
+| `app/Championship.tsx`, `app/history.ts` | Champion’s weekly results, title streaks and shared box score links |
+| `app/Timeline.tsx` | Season highlights, manager changes and editorial milestones from the archived settings |
 | `app/Search.tsx` | ⌘K / Ctrl+K (or `/`) search across managers, team names, seasons and players |
 | `app/Badge.tsx`, `app/motion.tsx` | Manager initials badges; count-up numbers, page fade and the sliding tab underline |
 | `app/ShareButton.tsx`, `scripts/share.mjs` | Share links and the static share pages behind them |
 | `app/season/Yearbook.tsx` | A printable one-page season yearbook (print or save as PDF) |
 | `app/archive.tsx` | Shared context and the links between pages (manager, rivalry, player, season) |
 | `app/data.ts` | Loads each JSON file once per visit |
-| `app/managers/*.tsx` | Managers index, manager profile and rivalry pages |
+| `app/managers/*.tsx` | Managers index, profiles and trophy cases, rivalry heatmap and pair comparisons |
 | `app/players/Players.tsx` | Player search and player pages |
 | `app/charts/*.tsx` | The finish-history strip and the standings-race chart (plain SVG/HTML, no chart library) |
 | `app/useArchiveQuery.ts` | Keeps page state in the URL so links, reloads and Back/Forward work |
@@ -72,7 +75,7 @@ the archive repository's CI can confirm the published site matches the archive.
 | `app/season/*.tsx` | One component per season tab (Overview, Standings, Draft, Matchups, Transactions, Settings) |
 | `app/types.ts` | Types for the JSON files in `public/data/` (definitions: `docs/DATA.md` in the archive repository) |
 | `app/format.ts` | Number formatting and small shared helpers |
-| `app/globals.css` | All styles (Tailwind base plus hand-written CSS) |
+| `app/globals.css` | Shared styles and tokens. Feature styles for the championship, timeline and rivalries live in `app/history.css` |
 
 ### Styling
 
@@ -97,11 +100,11 @@ types) keep literal colours, in their own classes.
 
 | Parameter | Values | Meaning |
 |---|---|---|
-| `view` | `home` (default), `all-time`, `season`, `yearbook`, `managers`, `manager`, `rivalry`, `players`, `player` | Which page |
+| `view` | `home` (default), `timeline`, `rivalries`, `all-time`, `season`, `yearbook`, `managers`, `manager`, `rivalry`, `players`, `player` | Which page |
 | `replay` | `1` | On a season's Standings tab, start the week-by-week replay |
 | `id` | manager key (`manager-07`) or NFL player ID | The manager or player shown |
 | `a`, `b` | manager keys | The two sides of a rivalry |
-| `year` | `2010`–`2025` | Season or yearbook (defaults to the latest) |
+| `year` | `2010`–`2025` | Season, timeline or yearbook (defaults to the latest) |
 | `section` | `Overview`, `Standings`, `Draft`, `Matchups`, `Transactions`, `Settings` | Season tab |
 | `week`, `game` | week number, matchup ID | Selected matchup on the Matchups tab |
 | `round` | `0` (all) or a round number | Draft board filter |

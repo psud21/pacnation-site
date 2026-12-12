@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 import { Link, ManagerLink, PlayerLink, RivalryLink, SeasonLink, useArchive } from "../archive";
 import Badge from "../Badge";
+import { Cup } from "../Championship";
+import { isFinal, matchupRoute, meetingsFor } from "../history";
 import FinishStrip, { FinishLegend } from "../charts/FinishStrip";
 import { useJson } from "../data";
 import { formatScore, ordinal, score } from "../format";
@@ -73,7 +75,9 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
   if (!manager) return <section className="panel" role="alert"><h1>Manager not found</h1><p>Choose one from the <Link to={{ view: "managers" }}>managers list</Link>.</p></section>;
 
   const career = book.data?.eras.all.careers.find((c) => c.managerId === id);
-  const titles = manager.seasons.filter((s) => s.final === 1).length;
+  const trophies = manager.seasons.filter(s => s.final === 1).reverse();
+  const titles = trophies.length;
+  const finals = meetingsFor((games.data?.games ?? []).filter(isFinal), id);
   const careerPoints = manager.seasons.reduce((n, s) => n + s.pointsFor, 0);
   const playoffPoints = (games.data?.games ?? []).filter((g) => g.kind === "playoff")
     .reduce((n, g) => n + (g.teams.find((t) => t.managerId === id)?.score ?? 0), 0);
@@ -95,6 +99,21 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
         {career && <div><span>Playoffs</span><strong>{career.playoffWins}–{career.playoffLosses}</strong><small>bracket games only</small></div>}
         <div><span>Points scored</span><strong>{score.format(careerPoints)}</strong><small>regular season{playoffPoints > 0 && `, plus ${score.format(playoffPoints)} in playoffs`}</small></div>
         {career && <div><span>Luck</span><strong>{signed(career.luck)}</strong><small>wins vs. {career.expectedWins.toFixed(1)} expected from all-play</small></div>}
+      </section>
+
+      <section aria-label="Trophy case">
+        <div className="section-heading"><h2>Trophy case</h2><span>{titles} {titles === 1 ? "championship" : "championships"}</span></div>
+        {titles ? <div className="trophy-case">
+          {trophies.map(s => {
+            const final = finals.find(f => f.game.year === s.year);
+            return <Link key={s.year} className="plaque" to={final ? matchupRoute(final.game, managers) : { view: "season", year: s.year }}>
+              <span className="plaque-year"><Cup />{s.year}</span>
+              <strong>{s.team}</strong>
+              {final ? <><span>{formatScore(final.a.score)} – {formatScore(final.b.score)}</span>
+                <small>vs {final.b.team} →</small></> : <small>Open season →</small>}
+            </Link>;
+          })}
+        </div> : <p className="method-note">No championships yet. {manager.titleGames ? "Best finish was runner-up." : ""}</p>}
       </section>
 
       <section className="panel">
