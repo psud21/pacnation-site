@@ -33,6 +33,14 @@ is PF divided by Max Score. Missing weeks suppress a team's season metrics.
 The archive test independently checks every week against the slots from a
 full starting lineup using a separate assignment algorithm.
 
+Managers → Lineup efficiency ranks careers by total regular-season PF divided
+by total Max Score, using unrounded totals across every season played. The
+minimum-seasons filter changes who qualifies without dropping any of their
+seasons. A missing season total excludes that career from the ranking.
+Vite computes team Max Scores when starting the dev server or building the
+site so the Managers page doesn't download every season's lineups. Restart
+the dev server after refreshing the archive.
+
 ## Deploy
 
 Every push to `main` runs `.github/workflows/pages.yml`, which builds the site
