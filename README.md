@@ -17,8 +17,21 @@ npm ci
 npm run dev       # http://localhost:5173
 npm run build     # type-check, build to dist/, then generate dist/share/ pages
 npm run preview   # serve dist/
-node --experimental-strip-types --test tests/history.test.mjs  # verify replays, rivalries and box score links
+node --experimental-strip-types --test tests/*.test.mjs
 ```
+
+## Max Score
+
+Standings and Yearbook calculate regular-season Max Score from each week's
+starting players, bench and season-specific slot settings. Reserve players
+are excluded. Filled slots must stay filled, even for negative scores. A
+vacant slot may stay empty. Each player can start once, including at flex.
+
+Missed points are the difference between optimal and actual player totals.
+Adding that difference to official PF preserves scoring adjustments. Efficiency
+is PF divided by Max Score. Missing weeks suppress a team's season metrics.
+The archive test independently checks every week against the slots from a
+full starting lineup using a separate assignment algorithm.
 
 ## Deploy
 

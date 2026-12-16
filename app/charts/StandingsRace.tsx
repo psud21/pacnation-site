@@ -42,7 +42,7 @@ function useWidth() {
     if (!element) return;
     const measure = () => {
       const measured = Math.round(element.getBoundingClientRect().width);
-      if (measured > 0) setWidth(Math.max(280, measured));
+      if (measured > 0) setWidth(Math.max(240, measured));
     };
     measure();
     const observer = new ResizeObserver(measure);
