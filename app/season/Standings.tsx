@@ -38,7 +38,6 @@ export default function Standings({ season, managerOf, autoReplay = false }: { s
           </select>
         </label>
       </div>
-      <p className="standings-guide">Select a <strong>Max Score</strong> to see weekly substitutions. Efficiency shows what percentage of the maximum each team scored.</p>
       <div className="table-scroll season-standings" role="region" aria-label="Season standings" tabIndex={0}>
         <table>
           <thead>
@@ -47,10 +46,8 @@ export default function Standings({ season, managerOf, autoReplay = false }: { s
               <th scope="col">Team / manager</th>
               <th scope="col" className="wide-stat">Record</th>
               <th scope="col" className="wide-stat">Win %</th>
-              <th scope="col" className="wide-stat">PF</th>
-              <th scope="col" className="max-column" aria-sort={sort === "max" ? "descending" : undefined}>Max Score<span className="compact-stat">PF</span></th>
-              <th scope="col" className="wide-stat" aria-sort={sort === "missed" ? "ascending" : undefined}>Missed</th>
-              <th scope="col" aria-sort={sort === "efficiency" ? "descending" : undefined}>Efficiency<span className="compact-stat">Missed</span></th>
+              <th scope="col" className="metric" aria-sort={sort === "max" ? "descending" : undefined}>PF<span className="secondary-stat">Max Score</span></th>
+              <th scope="col" className="metric" aria-sort={sort === "efficiency" ? "descending" : sort === "missed" ? "ascending" : undefined}>Efficiency<span className="secondary-stat">Missed</span></th>
               <th scope="col">PA</th>
               <th scope="col">Final</th>
               <th scope="col">Streak</th>
@@ -71,18 +68,15 @@ export default function Standings({ season, managerOf, autoReplay = false }: { s
                   </td>
                   <td className="wide-stat">{record}</td>
                   <td className="wide-stat">{winPct}</td>
-                  <td className="wide-stat">{score.format(item.pointsFor)}</td>
-                  <td className="max-column">
-                    {data ? <button className="max-score" aria-haspopup="dialog" aria-label={`Max Score ${score.format(data.max)} for ${item.team}, weekly breakdown`} onClick={() => setSelected(item)}>{score.format(data.max)}</button> : "—"}
-                    <span className="compact-stat">{score.format(item.pointsFor)}</span>
+                  <td className="metric">
+                    {score.format(item.pointsFor)}
+                    <span className="secondary-stat">
+                      {data ? <button className="max-score" aria-haspopup="dialog" aria-label={`Max Score ${score.format(data.max)} for ${item.team}, weekly breakdown`} onClick={() => setSelected(item)}>{score.format(data.max)}</button> : "—"}
+                    </span>
                   </td>
-                  <td className="wide-stat">{data ? score.format(data.missed) : "—"}</td>
-                  <td>
-                    {data?.efficiency != null ? <>
-                      <strong>{(data.efficiency * 100).toFixed(1)}%</strong>
-                      <span className="efficiency-track" aria-hidden="true"><i style={{ width: `${data.efficiency * 100}%` }} /></span>
-                    </> : "—"}
-                    <span className="compact-stat">{data ? score.format(data.missed) : "—"}</span>
+                  <td className="metric">
+                    {data?.efficiency != null ? `${(data.efficiency * 100).toFixed(1)}%` : "—"}
+                    <span className="secondary-stat">{data ? score.format(data.missed) : "—"}</span>
                   </td>
                   <td>{score.format(item.pointsAgainst)}</td>
                   <td>{finalPlace(item.teamId)}</td>
@@ -97,7 +91,7 @@ export default function Standings({ season, managerOf, autoReplay = false }: { s
       <details className="stats-details">
         <summary>About these stats</summary>
         <p>Rank, records, points for (PF) and points against (PA) cover the regular season. Final includes the playoffs.</p>
-        <p><strong>Max Score</strong> adds up each week’s best possible score using that week’s starters and bench. It respects the season’s positions and flex rules, excludes reserve players and keeps filled slots filled. Empty slots can be filled if an eligible player improves the score.</p>
+        <p><strong>Max Score</strong> adds up each week’s best possible score using that week’s starters and bench. Select a Max Score to see weekly substitutions. It respects the season’s positions and flex rules, excludes reserve players and keeps filled slots filled. Empty slots can be filled if an eligible player improves the score.</p>
         <p><strong>Missed</strong> is Max Score minus PF. If your best bench quarterback outscored your starter by 12, that adds 12 points. Official scoring adjustments stay in both totals.</p>
         <p><strong>Efficiency</strong> is PF divided by Max Score. A perfect season is 100%. This measures hindsight, including unexpected injuries and breakout games. A dash indicates incomplete data.</p>
       </details>
