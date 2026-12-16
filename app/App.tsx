@@ -158,7 +158,7 @@ export default function App() {
       case "Standings": return <Standings key={year} season={season} managerOf={managerOf} autoReplay={params.replay === "1"} />;
       case "Draft": return <Draft key={year} season={season} round={draftRound} onRound={(round) => navigate({ round })} managerOf={managerOf} />;
       case "Matchups": return <Matchups key={year} season={season} week={week} gameId={params.game ?? null} onWeek={(value) => navigate({ week: value, game: null })} onGame={(game) => navigate({ game })} />;
-      case "Transactions": return <Transactions key={year} season={season} />;
+      case "Transactions": return <Transactions key={year} season={season} tradesOnly={params.type === "Trade"} />;
       case "Settings": return <Settings key={year} season={season} />;
     }
   }
@@ -193,7 +193,7 @@ export default function App() {
       case "player": return <PlayerPage key={params.id} id={params.id ?? ""} />;
       default:
         return (
-          <RecordBook onSeason={(y) => open({ view: "season", year: y, section: "Overview" })} />
+            <RecordBook trades={params.section === "Trades"} onSeason={(y) => open({ view: "season", year: y, section: "Overview" })} />
         );
     }
   }
@@ -201,7 +201,8 @@ export default function App() {
   const navButton = (target: View, label: string, active: boolean) => (
     <button className={`book-button ${active ? "active" : ""}`} aria-pressed={active} onClick={() => open({ view: target })}>{label}</button>
   );
-  const download = view === "season" || view === "yearbook" ? `seasons/${year}.json` : downloads[view];
+  const download = view === "season" || view === "yearbook" ? `seasons/${year}.json`
+    : view === "all-time" && params.section === "Trades" ? "trades.json" : downloads[view];
 
   return (
     <ArchiveContext.Provider value={archive}>

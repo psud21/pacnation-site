@@ -89,7 +89,7 @@ export type PlayerLine = {
 export type Lineup = { week: number; requestedTeamId: string; teamId: string; team: string; players: PlayerLine[] };
 
 /** One row of the NFL transaction log; a trade can produce several rows. */
-export type Transaction = { date: string; week: number; type: string; players: string; from: string; to: string; by: string };
+export type Transaction = { date: string; week: number; type: string; players: string; playerId?: string | null; from: string; to: string; by: string };
 
 export type Setting = { label: string; value: string };
 
