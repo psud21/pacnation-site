@@ -1,53 +1,11 @@
 import { useMemo, useState } from "react";
 import { whole } from "../format";
-import type { SeasonData, Transaction } from "../types";
+import type { SeasonData } from "../types";
+import { groupTrades, type Trade } from "../trades";
 
 const PAGE_SIZE = 50;
 const MOVES = "Adds, drops & trades";
 const ALL = "Everything";
-
-/** One trade between two teams; ``sides`` lists what each team received. */
-type Trade = { kind: "trade"; date: string; week: number; by: string; sides: { team: string; players: string[] }[]; text: string };
-type Row = { kind: "row"; tx: Transaction; text: string };
-type Item = Trade | Row;
-
-// "Name POS - TEAM [status]" or "Team Name DEF", repeated when NFL packs several
-// players into one row. Status codes follow the player, e.g. IR or Q.
-const PLAYER = / ?(.+?) (?:(?:QB|RB|WR|TE|K) - [A-Z]{2,3}|DEF)(?: (?:IR|Q|O|D|SUS|PUP|NA|IA|FP))?(?= |$)/g;
-
-/** Split a multi-player row; fall back to the original text if it doesn't split cleanly. */
-function splitPlayers(text: string): string[] {
-  const parts = [...text.matchAll(PLAYER)].map((match) => match[0].trim());
-  return parts.length > 1 && parts.join(" ") === text ? parts : [text];
-}
-
-/**
- * NFL logs a trade as one row per direction, all with the same timestamp. Rows
- * with the same time and the same pair of teams are one trade. Two different
- * trades in the same minute stay separate because their team pairs differ.
- */
-function groupTrades(transactions: Transaction[]): Item[] {
-  const items: Item[] = [];
-  const trades = new Map<string, Trade>();
-  for (const tx of transactions) {
-    if (tx.type !== "Trade") {
-      items.push({ kind: "row", tx, text: `${tx.players} ${tx.from} ${tx.to} ${tx.by}`.toLowerCase() });
-      continue;
-    }
-    const key = `${tx.date}|${tx.week}|${[tx.from, tx.to].sort().join("|")}`;
-    let trade = trades.get(key);
-    if (!trade) {
-      trade = { kind: "trade", date: tx.date, week: tx.week, by: tx.by, sides: [], text: "" };
-      trades.set(key, trade);
-      items.push(trade);
-    }
-    let side = trade.sides.find((s) => s.team === tx.to);
-    if (!side) trade.sides.push((side = { team: tx.to, players: [] }));
-    side.players.push(...splitPlayers(tx.players));
-    trade.text += ` ${tx.players} ${tx.from} ${tx.to} ${tx.by}`.toLowerCase();
-  }
-  return items;
-}
 
 function TradeCard({ trade }: { trade: Trade }) {
   return (
@@ -57,7 +15,7 @@ function TradeCard({ trade }: { trade: Trade }) {
         {trade.sides.map((side) => (
           <div key={side.team}>
             <small>{side.team} receives</small>
-            {side.players.map((player, index) => <strong key={index}>{player}</strong>)}
+            {side.players.map((player, index) => <strong key={index}>{player.text}</strong>)}
           </div>
         ))}
       </div>
@@ -66,11 +24,11 @@ function TradeCard({ trade }: { trade: Trade }) {
   );
 }
 
-export default function Transactions({ season }: { season: SeasonData }) {
-  const [type, setType] = useState(MOVES);
+export default function Transactions({ season, tradesOnly }: { season: SeasonData; tradesOnly: boolean }) {
+  const [type, setType] = useState(tradesOnly ? "Trade" : MOVES);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
-  const items = useMemo(() => groupTrades(season.transactions), [season]);
+  const items = useMemo(() => groupTrades(season), [season]);
   const lineupRows = useMemo(() => season.transactions.filter((tx) => tx.type === "Lineup").length, [season]);
   const types = [MOVES, ALL, ...new Set(season.transactions.map((item) => item.type))];
   const rows = useMemo(() => {

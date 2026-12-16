@@ -1,0 +1,76 @@
+.record-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.record-heading .tabbed-list { margin: 0; }
+.record-heading button:focus-visible { outline-offset: -2px; }
+.trade-report .section-heading { margin-bottom: 6px; }
+.trade-report .method-note { margin: 0; }
+.trade-method { font-size: var(--text-sm); color: var(--muted); margin: 6px 0 18px; }
+.trade-method summary { cursor: pointer; color: var(--ink); font-weight: 600; width: fit-content; }
+.trade-method p { margin: 8px 0; max-width: 95ch; }
+.book-tools.trade-tools { grid-template-columns: 1.5fr .8fr 1fr 1fr; gap: 12px; }
+.trade-tools :is(label, input, select) { min-width: 0; width: 100%; }
+.trade-table { min-width: 0; table-layout: fixed; }
+.trade-table th { position: sticky; top: var(--mast); z-index: 1; }
+.trade-table :is(th, td):first-child { width: 118px; }
+.trade-table :is(th, td):last-child { width: 175px; text-align: right; }
+.trade-table td { padding-block: 18px; vertical-align: top; }
+.trade-table tbody tr:hover { background: var(--wash-soft); }
+.trade-table .archive-link { text-decoration: none; color: var(--ink); }
+.trade-table .archive-link:hover { text-decoration: underline; }
+.trade-table small { color: var(--muted); font-size: var(--text-xs); }
+.trade-date { white-space: nowrap; }
+.trade-date small { margin-top: 5px; }
+.trade-team, .received li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.trade-team { align-items: center; }
+.trade-team strong, .balance strong { color: var(--ink); font-size: var(--text-md); }
+.received { overflow-wrap: anywhere; }
+.received + .received { border-left: 1px solid var(--line-soft); }
+.received ul { padding: 0; margin: 8px 0 0; list-style: none; }
+.received li { font-size: var(--text-xs); color: var(--muted); padding-block: 2px; }
+.received li .archive-link { font-size: var(--text-sm); font-weight: 500; }
+.received li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.balance { font-size: var(--text-xs); color: var(--muted); }
+.balance-track { display: block; width: 104px; height: 5px; margin: 6px 0 8px auto; background: var(--line); border-radius: 4px; overflow: hidden; }
+.balance-track i { display: block; height: 100%; background: var(--brand-ink); }
+@media (max-width: 940px) {
+  .book-tools.trade-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .book-tools.trade-tools label:first-child { grid-column: auto; }
+  .trade-table :is(th, td) { padding-inline: 7px; }
+  .trade-table :is(th, td):first-child { width: 105px; }
+  .trade-table :is(th, td):last-child { width: 138px; }
+}
+@media (max-width: 760px) {
+  .trade-table, .trade-table tbody { display: block; }
+  .trade-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .trade-table tr { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 0; border-top: 1px solid var(--line); }
+  .trade-table td { border: 0; padding: 0; }
+  .trade-table .trade-date { align-self: center; }
+  .trade-table .balance { grid-column: 2; grid-row: 1; justify-self: end; }
+  .trade-table .balance::before { content: "Balance "; }
+  .trade-table .balance-track { display: none; }
+  .trade-table .received { min-width: 0; margin-top: 14px; padding-right: 14px; }
+  .trade-table .received + .received { padding: 0 0 0 14px; }
+  .trade-table .trade-team .badge { display: none; }
+}
+@media (max-width: 580px) {
+  .trade-table .received { grid-column: 1 / -1; padding-right: 0; }
+  .trade-table .received + .received { border-left: 0; border-top: 1px solid var(--line-soft); padding: 12px 0 0; }
+  .trade-table .trade-team .badge { display: inline-grid; }
+  .trade-table .trade-date, .trade-table .balance { width: auto; }
+  .trade-table .received ul { margin-top: 4px; }
+  .trade-table tr { padding-bottom: 20px; }
+  .trade-table tbody tr + tr { border-top: 2px solid var(--line-control); }
+}
+@media (max-width: 440px) {
+  .trade-tools input { font-size: var(--text-sm); padding-inline: 6px; }
+  .trade-report .section-heading { margin-bottom: 4px; }
+  .trade-report .method-note { font-size: var(--text-sm); }
+}
+@media (max-width: 359px) {
+  .book-tools.trade-tools { grid-template-columns: 1fr; gap: 8px; }
+}

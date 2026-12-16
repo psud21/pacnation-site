@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { Link, ManagerLink, PlayerLink, RivalryLink, SeasonLink } from "./archive";
+import { Link, ManagerLink, PlayerLink, RivalryLink, SeasonLink, useArchive } from "./archive";
 import Tabbed from "./Tabbed";
+import TradeTable from "./TradeTable";
 import { useJson } from "./data";
 import { formatScore } from "./format";
 import type { Career, HighRecord, MarginGame, PickValue, RecordBookData } from "./types";
@@ -85,7 +86,9 @@ function PickTable({ picks, label }: { picks: PickValue[]; label: string }) {
 }
 
 /** The all-time record book: champions, careers, head-to-head, playoffs and luck, highs, draft and activity. */
-export default function RecordBook({ onSeason }: { onSeason: (year: number) => void }) {
+export default function RecordBook({ trades, onSeason }: { trades: boolean; onSeason: (year: number) => void }) {
+  const { open } = useArchive();
+  const openBook = (showTrades: boolean) => open(showTrades ? { view: "all-time", section: "Trades" } : { view: "all-time" });
   const { data: book, error, retry } = useJson<RecordBookData>("all-time.json");
   const [sort, setSort] = useState<SortKey>("titles");
   const [query, setQuery] = useState("");
@@ -114,12 +117,23 @@ export default function RecordBook({ onSeason }: { onSeason: (year: number) => v
   const titleCounts = [...era.careers].filter((c) => c.titles > 0).sort((a, b) => b.titles - a.titles || label(a.managerId).localeCompare(label(b.managerId)));
   const champions = [...era.champions].sort((a, b) => b.year - a.year);
 
+  const header = (
+      <header className="book-heading record-heading">
+        <div>
+          <h1>Record book</h1>
+          <p className="book-meta">{era.start}–{era.end} · {era.seasonCount} seasons · {era.careers.length} managers · {era.verifiedGames.toLocaleString()} regular-season games verified</p>
+        </div>
+        <nav className="tabbed-list" aria-label="Record book views">
+          <button aria-pressed={!trades} className={!trades ? "active" : ""} onClick={() => openBook(false)}>Records</button>
+          <button aria-pressed={trades} className={trades ? "active" : ""} onClick={() => openBook(true)}>Trades</button>
+        </nav>
+      </header>
+  );
+  if (trades) return <div className="content-stack record-book">{header}<TradeTable /></div>;
+
   return (
     <div className="content-stack record-book">
-      <header className="book-heading">
-        <h1>Record book</h1>
-        <p className="book-meta">{era.start}–{era.end} · {era.seasonCount} seasons · {era.careers.length} managers · {era.verifiedGames.toLocaleString()} regular-season games verified</p>
-      </header>
+      {header}
       <nav className="book-index" aria-label="Record book sections">
         <a href="#champions">Champions</a>
         <a href="#careers">Careers</a>
@@ -309,7 +323,7 @@ export default function RecordBook({ onSeason }: { onSeason: (year: number) => v
             </dl>
           ) },
         ]} />
-        <p className="method-note">Moves and trades in a season come from the NFL owners-page counters; trades count for each participant. The ledger counts transaction rows, not unique events, lineup changes included.</p>
+        <p className="method-note">The NFL counts a trade for each participant. The activity ledger counts exported transaction rows, including lineup changes. The Trades tab also includes nine early 2010 trades recovered from NFL pages.</p>
       </section>
 
       <section id="methodology" className="methodology">

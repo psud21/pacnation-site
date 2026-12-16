@@ -41,6 +41,25 @@ Vite computes team Max Scores when starting the dev server or building the
 site so the Managers page doesn't download every season's lineups. Restart
 the dev server after refreshing the archive.
 
+## Trade history
+
+Record book → Trades shows a single row for each timestamp and team pair.
+Vite builds `data/trades.json` from the weekly rosters and schedule. Only
+starts for the receiving team in scheduled games count, beginning in the
+trade week and ending at the first roster exit or the season's end. The
+regular-season filter excludes playoffs and consolation games.
+
+Trade Balance is `100 × (1 − |A − B| / (|A| + |B|))` for the two point
+totals. A scoreless trade is unrated. The accompanying point gap gives the
+size of the advantage in the league's scoring system that year.
+
+The 2010 JSON transaction export begins in Week 6. The nine earlier trades
+in `app/trades.ts` come from the original NFL transaction pages. Their week
+fields were blank, so they use the first affected roster week, including
+Week 1 for preseason trades. Both transaction views use the same supplement.
+The tests check each team's count against the NFL owners page and check
+all credited starts against the schedule, box scores, drops and later trades.
+
 ## Deploy
 
 Every push to `main` runs `.github/workflows/pages.yml`, which builds the site
