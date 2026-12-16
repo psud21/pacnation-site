@@ -1,4 +1,5 @@
 import { Link } from "../archive";
+import { lineupStats } from "../maxScore";
 import { formatScore, ordinal, recordLabel, score, whole } from "../format";
 import type { SeasonData, SeasonSummary } from "../types";
 
@@ -9,6 +10,7 @@ import type { SeasonData, SeasonSummary } from "../types";
  */
 export default function Yearbook({ season, summary, managerOf }: { season: SeasonData; summary: SeasonSummary; managerOf: (teamId: string) => string | undefined }) {
   const year = season.year;
+  const scores = lineupStats(season);
   const champion = season.placements[0];
   const cutoff = Math.min(...season.playoffs.map((g) => g.week));
   const teams = [...new Set([...season.draft].sort((a, b) => a.overall - b.overall).map((p) => p.teamId))];
@@ -49,11 +51,11 @@ export default function Yearbook({ season, summary, managerOf }: { season: Seaso
 
       <section className="yearbook-section">
         <h2>Regular-season standings</h2>
-        <table className="compact-table yearbook-table">
-          <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Manager</th><th scope="col">W–L–T</th><th scope="col">PF</th><th scope="col">PA</th></tr></thead>
+        <table className="compact-table yearbook-table yearbook-standings">
+          <thead><tr><th scope="col">#</th><th scope="col">Team</th><th scope="col">Manager</th><th scope="col">W–L–T</th><th scope="col">PF</th><th scope="col">Max Score</th><th scope="col">PA</th></tr></thead>
           <tbody>
             {season.standings.map((s) => (
-              <tr key={s.teamId}><td>{s.rank}</td><td>{s.team}</td><td>{managerOf(s.teamId)}</td><td>{s.wins}–{s.losses}–{s.ties}</td><td>{score.format(s.pointsFor)}</td><td>{score.format(s.pointsAgainst)}</td></tr>
+              <tr key={s.teamId}><td>{s.rank}</td><td>{s.team}</td><td>{managerOf(s.teamId)}</td><td>{s.wins}–{s.losses}–{s.ties}</td><td>{score.format(s.pointsFor)}</td><td>{formatScore(scores.get(s.teamId)?.max)}</td><td>{score.format(s.pointsAgainst)}</td></tr>
             ))}
           </tbody>
         </table>

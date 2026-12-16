@@ -28,6 +28,7 @@ export default function Search({ league }: { league: LeagueIndex }) {
 
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       const typing = event.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
       if ((event.key === "k" && (event.metaKey || event.ctrlKey)) || (event.key === "/" && !typing)) {
         event.preventDefault();
