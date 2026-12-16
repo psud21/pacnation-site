@@ -8,6 +8,7 @@ import { useJson } from "../data";
 import { formatScore, ordinal, score } from "../format";
 import ShareButton from "../ShareButton";
 import TopPlayers from "./TopPlayers";
+import { careerLineup, efficiencyLabel } from "./efficiency";
 import type { ArchiveGame, ManagerWeek, RecordBookData } from "../types";
 
 type Rival = { opponentId: string; wins: number; losses: number; ties: number; playoffWins: number; playoffLosses: number; games: number };
@@ -78,6 +79,7 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
   const titles = trophies.length;
   const finals = meetingsFor((games.data?.games ?? []).filter(isFinal), id);
   const careerPoints = manager.seasons.reduce((n, s) => n + s.pointsFor, 0);
+  const lineup = careerLineup(manager.seasons);
   const playoffPoints = (games.data?.games ?? []).filter((g) => g.kind === "playoff")
     .reduce((n, g) => n + (g.teams.find((t) => t.managerId === id)?.score ?? 0), 0);
   const first = manager.seasons[0].year;
@@ -97,6 +99,11 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
         {career && <div><span>Regular season</span><strong>{career.wins}–{career.losses}{career.ties ? `–${career.ties}` : ""}</strong><small>{pct(career.wins, career.losses, career.ties)} win rate</small></div>}
         {career && <div><span>Playoffs</span><strong>{career.playoffWins}–{career.playoffLosses}</strong><small>bracket games only</small></div>}
         <div><span>Points scored</span><strong>{score.format(careerPoints)}</strong><small>regular season{playoffPoints > 0 && `, plus ${score.format(playoffPoints)} in playoffs`}</small></div>
+        <div>
+          <span><Link to={{ view: "managers", sort: "efficiency" }}>Lineup efficiency</Link></span>
+          <strong>{efficiencyLabel(lineup)}</strong>
+          <small>{lineup ? `${score.format(lineup.missedPerWeek)} points missed per week` : "Incomplete lineup data"}</small>
+        </div>
         {career && <div><span>Luck</span><strong>{signed(career.luck)}</strong><small>wins vs. {career.expectedWins.toFixed(1)} expected from all-play</small></div>}
       </section>
 
@@ -131,7 +138,7 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
         </ol>
         <div className="table-scroll" role="region" aria-label="Seasons" tabIndex={0}>
           <table className="compact-table profile-seasons">
-            <thead><tr><th scope="col">Season</th><th scope="col">Team</th><th scope="col">Final</th><th scope="col">Reg. rank</th><th scope="col">W–L–T</th><th scope="col">PF</th><th scope="col">PA</th><th scope="col">Moves</th><th scope="col">Trades</th></tr></thead>
+            <thead><tr><th scope="col">Season</th><th scope="col">Team</th><th scope="col">Final</th><th scope="col">Reg. rank</th><th scope="col">W–L–T</th><th scope="col">PF</th><th scope="col">Efficiency</th><th scope="col">PA</th><th scope="col">Moves</th><th scope="col">Trades</th></tr></thead>
             <tbody>
               {[...manager.seasons].reverse().map((s) => (
                 <tr key={s.year}>
@@ -141,6 +148,7 @@ export default function ManagerPage({ id, years }: { id: string; years: number[]
                   <td>{s.rank ?? "—"}</td>
                   <td className="nowrap">{s.wins}–{s.losses}–{s.ties}</td>
                   <td>{score.format(s.pointsFor)}</td>
+                  <td><SeasonLink year={s.year} section="Standings">{efficiencyLabel(careerLineup([s]), 1)}</SeasonLink></td>
                   <td>{score.format(s.pointsAgainst)}</td>
                   <td>{s.moves ?? "—"}</td>
                   <td>{s.trades ?? "—"}</td>

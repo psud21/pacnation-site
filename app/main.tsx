@@ -3,5 +3,6 @@ import App from "./App";
 import "./globals.css";
 import "./history.css";
 import "./season/standings.css";
+import "./managers/efficiency.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

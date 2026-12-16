@@ -182,7 +182,7 @@ export default function App() {
       case "home": return <Home league={loaded} />;
       case "timeline": return <Timeline league={loaded} year={year} onYear={value => navigate({ year: value })} />;
       case "rivalries": return <Rivalries />;
-      case "managers": return <ManagersIndex years={years} />;
+      case "managers": return <ManagersIndex years={years} ranked={params.sort === "efficiency"} minimum={Number(params.min)} navigate={navigate} />;
       case "manager": return <ManagerPage key={params.id} id={params.id ?? firstManager} years={years} />;
       case "rivalry": {
         const a = params.a ?? firstManager;

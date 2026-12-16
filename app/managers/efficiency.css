@@ -1,0 +1,52 @@
+.managers-heading, .efficiency-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.managers-heading .tabbed-list, .efficiency-tools .field-label { margin: 0; }
+.managers-heading button:focus-visible { outline-offset: -2px; }
+.manager-card { grid-template-rows: auto auto 1fr auto auto; }
+.card-efficiency {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.card-efficiency strong { font-size: var(--text-base); font-variant-numeric: tabular-nums; color: var(--ink); }
+.efficiency-tools { margin-bottom: 16px; }
+.efficiency-tools > div { flex: 1 1 320px; }
+.efficiency-tools h2 { margin-bottom: 4px; }
+.efficiency-board table { min-width: 0; }
+.efficiency-board :is(th, td):nth-child(n+3) { text-align: right; white-space: nowrap; }
+.efficiency-board :is(th, td):first-child { width: 48px; text-align: center; }
+.efficiency-board .rank-chip { margin-inline: auto; }
+.efficiency-board small { display: block; font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
+.efficiency-board :is(.mobile-tenure, .mobile-missed) { display: none; }
+.efficiency-board tbody tr:hover { background: var(--wash-soft); }
+.efficiency-board .archive-link { color: var(--ink); text-decoration: none; }
+.efficiency-board .archive-link:hover { text-decoration: underline; }
+@media (min-width: 761px) and (max-width: 1040px) {
+  .profile .stat-tiles { grid-template-columns: repeat(3, 1fr); }
+  .profile .stat-tiles > div:nth-child(3n) { border-right: 0; }
+  .profile .stat-tiles > div:nth-child(n+4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 800px) {
+  .efficiency-board .totals { display: none; }
+  .efficiency-board :is(th, td) { padding-inline: 6px; }
+}
+@media (max-width: 600px) {
+  .efficiency-tools .field-label { width: 100%; }
+  .efficiency-board .tenure { display: none; }
+  .efficiency-board .mobile-tenure { display: block; }
+  .efficiency-board :is(th, td) { font-size: var(--text-sm); padding-inline: 4px; }
+  .efficiency-board :is(th, td):first-child { width: 32px; }
+  .efficiency-board .badge { display: none; }
+}
+@media (max-width: 440px) {
+  .efficiency-board .missed { display: none; }
+  .efficiency-board .mobile-missed { display: block; }
+}
