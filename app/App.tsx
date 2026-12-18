@@ -193,7 +193,7 @@ export default function App() {
       case "player": return <PlayerPage key={params.id} id={params.id ?? ""} />;
       default:
         return (
-            <RecordBook section={params.section} year={Number(params.year)} onSeason={(y) => open({ view: "season", year: y, section: "Overview" })} />
+            <RecordBook params={params} onSeason={(y) => open({ view: "season", year: y, section: "Overview" })} />
         );
     }
   }

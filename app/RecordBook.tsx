@@ -87,8 +87,9 @@ function PickTable({ picks, label }: { picks: PickValue[]; label: string }) {
 }
 
 /** The all-time record book: champions, careers, head-to-head, playoffs and luck, highs, draft and activity. */
-export default function RecordBook({ section, year, onSeason }: { section?: string; year: number; onSeason: (year: number) => void }) {
+export default function RecordBook({ params, onSeason }: { params: Record<string, string>; onSeason: (year: number) => void }) {
   const { open } = useArchive();
+  const { section } = params;
   const trades = section === "Trades";
   const prizes = section === "Prizes";
   const { data: book, error, retry } = useJson<RecordBookData>("all-time.json");
@@ -134,7 +135,7 @@ export default function RecordBook({ section, year, onSeason }: { section?: stri
       </header>
   );
   if (trades) return <div className="content-stack record-book">{header}<TradeTable /></div>;
-  if (prizes) return <div className="content-stack record-book">{header}<WeeklyPrizes selected={year} /></div>;
+  if (prizes) return <div className="content-stack record-book">{header}<WeeklyPrizes params={params} /></div>;
 
   return (
     <div className="content-stack record-book">

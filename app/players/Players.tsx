@@ -3,6 +3,7 @@ import { Link, ManagerLink, SeasonLink } from "../archive";
 import { useJson } from "../data";
 import { formatScore, whole } from "../format";
 import type { Player } from "../types";
+import { playerPrizeTotals, type Prize } from "../weeklyPrizes";
 
 type PlayersFile = { players: Player[] };
 const POSITIONS = ["All", "QB", "RB", "WR", "TE", "K", "DEF"];
@@ -63,6 +64,8 @@ export function PlayersSearch() {
 /** One player: who drafted him, and what he scored for each manager. */
 export function PlayerPage({ id }: { id: string }) {
   const { players, data, error, retry } = useAllPlayers();
+  const { data: prizes } = useJson<Prize[]>("prizes.json");
+  const wins = prizes && playerPrizeTotals(prizes).find(p => p.playerId === id)?.wins;
   const player = useMemo(() => players.find((p) => p.id === id), [players, id]);
   if (!data) return <Status error={error} retry={retry} />;
   if (!player) return <section className="panel" role="alert"><h1>Player not found</h1><p><Link to={{ view: "players" }}>Search all players</Link></p></section>;
@@ -73,7 +76,11 @@ export function PlayerPage({ id }: { id: string }) {
       <header className="profile-heading">
         <p className="eyebrow">Player · <Link to={{ view: "players" }}>all players</Link></p>
         <h1>{player.name}</h1>
-        <p>{player.pos ?? "Position unknown"} · #{rank} in PacNation starter points</p>
+        <p>{player.pos ?? "Position unknown"} · #{rank} in PacNation starter points
+          {wins && <> · <Link to={{ view: "all-time", section: "Prizes", by: "players", scope: "all" }}>
+            {wins} weekly {wins === 1 ? "prize" : "prizes"}
+          </Link></>}
+        </p>
       </header>
       <section className="stat-tiles" aria-label="Player summary">
         <div><span>Points as a starter</span><strong>{formatScore(player.points)}</strong><small>for PacNation teams</small></div>

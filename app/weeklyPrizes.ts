@@ -31,6 +31,20 @@ export type Prize = {
   status: "Verified" | "Reported" | "Pending" | "Disputed" | "Tied";
 };
 
+export function playerPrizeTotals(prizes: Prize[]) {
+  const totals = new Map<string, { name: string; playerId?: string; wins: number }>();
+  for (const { rule, winner, status } of prizes) {
+    if (status !== "Verified" || rule === "TEAM" || !winner) continue;
+    const { playerId, name } = winner;
+    // New ESPN players can win before their first archived NFL season.
+    const key = playerId ?? "name:" + name;
+    const row = totals.get(key);
+    if (row) row.wins++;
+    else totals.set(key, { name, playerId, wins: 1 });
+  }
+  return [...totals.values()].sort((a, b) => b.wins - a.wins || a.name.localeCompare(b.name));
+}
+
 export function bestStarter(candidates: Candidate[]): Result {
   if (!candidates.length) return;
   const high = Math.max(...candidates.map(c => c.points));
@@ -80,6 +94,9 @@ export function archivedResult(season: SeasonData, week: number, rule: Rule,
 export function weeklyPrizes(seasons: Map<number, SeasonData>, managers: ManagerProfile[], players: Player[],
   espn: Record<number, { rule: Rule; result: Result }>): Prize[] {
   const names = new Map(players.map(p => [p.id, p.name]));
+  // ESPN results have names only. Never link a shared name to an arbitrary profile.
+  const uniqueIds = new Map<string, string | undefined>();
+  for (const p of players) uniqueIds.set(p.name, uniqueIds.has(p.name) ? undefined : p.id);
   const prizes: Prize[] = [];
   for (const [key, { rotation, winners }] of Object.entries(schedules)) {
     const year = Number(key);
@@ -93,7 +110,10 @@ export function weeklyPrizes(seasons: Map<number, SeasonData>, managers: Manager
       const snapshot = year === 2026 ? espn[week] : undefined;
       const result = season ? archivedResult(season, week, rule, owners, names)
         : snapshot?.rule === rule ? snapshot.result : undefined;
-      const winner = result === "tie" ? undefined : result;
+      let winner = result === "tie" ? undefined : result;
+      if (!season && winner && rule !== "TEAM") {
+        winner = { ...winner, playerId: uniqueIds.get(winner.name) };
+      }
       const status = result === "tie" ? "Tied"
         : winner ? reported && reported !== winner.id ? "Disputed" : "Verified"
         : reported ? "Reported" : "Pending";

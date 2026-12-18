@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { archivedResult, bestStarter, weeklyPrizes } from "../app/weeklyPrizes.ts";
+import { archivedResult, bestStarter, playerPrizeTotals, weeklyPrizes } from "../app/weeklyPrizes.ts";
 import { espnWeek } from "../scripts/espn-prizes.mjs";
 
 const read = file => JSON.parse(readFileSync(new URL("../" + file + ".json", import.meta.url), "utf8"));
@@ -31,12 +31,39 @@ test("six rotations reconcile 75 NFL and 11 completed ESPN weeks", () => {
   }
   const throughWeek11 = Object.fromEntries(Object.entries(espn).filter(([week]) => Number(week) <= 11));
   const partial = weeklyPrizes(seasons, managers, players, throughWeek11);
+  const totals = playerPrizeTotals(partial);
+  assert.equal(totals.length, 54);
+  assert.equal(totals.reduce((sum, p) => sum + p.wins, 0), 77);
+  assert.deepEqual(totals.slice(0, 2).map(p => [p.name, p.wins]), [["Josh Allen", 4], ["Patrick Mahomes", 4]]);
+  assert.equal(playerPrizeTotals(partial.filter(p => p.year === 2021)).reduce((sum, p) => sum + p.wins, 0), 12);
+  assert.equal(totals.find(p => p.name === "Jahmyr Gibbs").wins, 3);
+  assert.equal(partial[79].winner.playerId, "2569747");
+  assert.equal(totals.find(p => p.name === "Emmett Johnson").wins, 1);
   assert.deepEqual(partial.slice(86).map(r => [r.rule, r.reported, r.status, r.winner]), [
     ["TE", "manager-24", "Reported", undefined], ["WR", "manager-02", "Reported", undefined],
     ["RB", "manager-24", "Reported", undefined], ["FLEX", undefined, "Pending", undefined],
   ]);
   espn[1].result.id = "manager-02";
   assert.equal(weeklyPrizes(seasons, managers, players, espn)[75].status, "Disputed");
+});
+
+test("NFL players keep FLEX wins across managers and exclude team and unverified prizes", () => {
+  const winner = { name: "Same Name", id: "one", playerId: "a" };
+  const row = { rule: "RB", status: "Verified", winner };
+  const totals = playerPrizeTotals([
+    row, { ...row, rule: "FLEX", winner: { ...winner, id: "two" } },
+    { ...row, winner: { ...winner, playerId: "b" } },
+    { ...row, rule: "TEAM" }, { ...row, status: "Disputed" },
+    { status: "Reported", reported: "one" }, { status: "Pending" }, { status: "Tied" },
+  ]);
+  assert.deepEqual(totals.map(p => [p.playerId, p.wins]), [["a", 2], ["b", 1]]);
+});
+
+test("a shared ESPN name cannot pick a profile arbitrarily", () => {
+  const players = ["a", "b"].map(id => ({ id, name: "Same Name" }));
+  const espn = { 1: { rule: "QB", result: { id: "manager-04", name: "Same Name" } } };
+  const rows = weeklyPrizes(new Map(), [], players, espn);
+  assert.deepEqual(playerPrizeTotals(rows), [{ name: "Same Name", playerId: undefined, wins: 1 }]);
 });
 
 test("positional awards include FLEX, FLEX excludes ordinary starters, TEAM uses official totals", () => {
