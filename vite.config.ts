@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import { lineupStats } from "./app/maxScore";
 import { tradeReports, type TradeReport } from "./app/trades";
+import { schedules, weeklyPrizes } from "./app/weeklyPrizes";
 import type { LeagueIndex, SeasonData } from "./app/types";
 
 // Only ship team totals to the Managers page, not every archived player and week.
@@ -10,13 +11,19 @@ const archive = (file: string) => JSON.parse(readFileSync(new URL(`./public/data
 const league: LeagueIndex = archive("index");
 const { players } = archive("players");
 const trades: TradeReport[] = [];
+const prizeSeasons = new Map<number, SeasonData>();
 const maxScores = Object.fromEntries(league.seasons.map(({ year }) => {
   const season: SeasonData = archive(`seasons/${year}`);
+  if (schedules[year]) prizeSeasons.set(year, season);
   trades.push(...tradeReports(season, players));
   const totals = [...lineupStats(season)].map(([teamId, stats]) => [teamId, stats.max]);
   return [year, Object.fromEntries(totals)];
 }));
-const tradeData = JSON.stringify(trades);
+const espn = JSON.parse(readFileSync(new URL("./data/espn-prizes-2026.json", import.meta.url), "utf8"));
+const reports = {
+  trades: JSON.stringify(trades),
+  prizes: JSON.stringify(weeklyPrizes(prizeSeasons, archive("managers").managers, players, espn)),
+};
 
 export default defineConfig({
   base: "./",
@@ -25,15 +32,19 @@ export default defineConfig({
     "import.meta.env.VITE_SITE_URL": JSON.stringify(process.env.VITE_SITE_URL?.replace(/\/$/, "") || "."),
   },
   plugins: [react(), {
-    name: "trade-report",
+    name: "record-book-reports",
     configureServer(server) {
-      server.middlewares.use("/data/trades.json", (_req, res) => {
-        res.setHeader("Content-Type", "application/json");
-        res.end(tradeData);
-      });
+      for (const [name, source] of Object.entries(reports)) {
+        server.middlewares.use(`/data/${name}.json`, (_req, res) => {
+          res.setHeader("Content-Type", "application/json");
+          res.end(source);
+        });
+      }
     },
     generateBundle() {
-      this.emitFile({ type: "asset", fileName: "data/trades.json", source: tradeData });
+      for (const [name, source] of Object.entries(reports)) {
+        this.emitFile({ type: "asset", fileName: `data/${name}.json`, source });
+      }
     },
   }],
 });
