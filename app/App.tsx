@@ -193,7 +193,7 @@ export default function App() {
       case "player": return <PlayerPage key={params.id} id={params.id ?? ""} />;
       default:
         return (
-            <RecordBook trades={params.section === "Trades"} onSeason={(y) => open({ view: "season", year: y, section: "Overview" })} />
+            <RecordBook params={params} onSeason={(y) => open({ view: "season", year: y, section: "Overview" })} />
         );
     }
   }
@@ -202,7 +202,8 @@ export default function App() {
     <button className={`book-button ${active ? "active" : ""}`} aria-pressed={active} onClick={() => open({ view: target })}>{label}</button>
   );
   const download = view === "season" || view === "yearbook" ? `seasons/${year}.json`
-    : view === "all-time" && params.section === "Trades" ? "trades.json" : downloads[view];
+    : view === "all-time" && params.section === "Trades" ? "trades.json"
+    : view === "all-time" && params.section === "Prizes" ? "prizes.json" : downloads[view];
 
   return (
     <ArchiveContext.Provider value={archive}>

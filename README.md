@@ -41,6 +41,26 @@ Vite computes team Max Scores when starting the dev server or building the
 site so the Managers page doesn't download every season's lineups. Restart
 the dev server after refreshing the archive.
 
+## Weekly prizes
+
+Record book → Weekly prizes covers Weeks 1–15 starting in 2021. Vite builds
+`data/prizes.json` using the rotations and league sheet in `app/weeklyPrizes.ts`.
+The NFL seasons use archived starters, official team totals and starting defense
+as the tiebreaker. A week with missing results stays reported or pending.
+Manager totals include verified and reported wins, excluding disputes and ties.
+NFL player totals count verified individual prizes, including FLEX, across all
+managers. Team weeks are excluded. ESPN names link to archived player profiles
+only when the full name matches exactly one player.
+
+The 2026 summary in `data/espn-prizes-2026.json` comes from the November 25
+ESPN snapshot through Week 11. To refresh from a newer complete export, keep
+the original weeks and mapping outside this repository and run
+`node --experimental-strip-types scripts/espn-prizes.mjs <weeks-directory> <espn-mapping.json>`.
+The importer checks each team's total and stops at the first undecided week.
+It writes only the winning performances and public manager keys. Update the
+sheet entries when a new winner is reported and check any discrepancies with
+`node --experimental-strip-types --test tests/*.test.mjs` before building.
+
 ## Trade history
 
 Record book → Trades shows a single row for each timestamp and team pair.
@@ -145,6 +165,8 @@ types) keep literal colours, in their own classes.
 | `id` | manager key (`manager-07`) or NFL player ID | The manager or player shown |
 | `a`, `b` | manager keys | The two sides of a rivalry |
 | `year` | `2010`–`2025` | Season, timeline or yearbook (defaults to the latest) |
+| `section` on `view=all-time` | `Trades`, `Prizes`, or omitted for records | Record book tab. Prizes accepts `year` from 2021 to 2026. |
+| `by`, `scope` on Weekly prizes | `managers` or `players`, `season` or `all` | Leaderboard grouping and season range |
 | `section` | `Overview`, `Standings`, `Draft`, `Matchups`, `Transactions`, `Settings` | Season tab |
 | `week`, `game` | week number, matchup ID | Selected matchup on the Matchups tab |
 | `round` | `0` (all) or a round number | Draft board filter |

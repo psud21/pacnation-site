@@ -1,0 +1,101 @@
+{
+  "1": {
+    "rule": "QB",
+    "result": {
+      "id": "manager-04",
+      "defense": 13,
+      "name": "Caleb Williams",
+      "points": 37.26
+    }
+  },
+  "2": {
+    "rule": "TE",
+    "result": {
+      "id": "manager-23",
+      "defense": 4,
+      "name": "Travis Kelce",
+      "points": 20.6
+    }
+  },
+  "3": {
+    "rule": "WR",
+    "result": {
+      "id": "manager-02",
+      "defense": 5,
+      "name": "Jaxon Smith-Njigba",
+      "points": 30.36
+    }
+  },
+  "4": {
+    "rule": "RB",
+    "result": {
+      "id": "manager-14",
+      "defense": 6,
+      "name": "Kyren Williams",
+      "points": 31.7
+    }
+  },
+  "5": {
+    "rule": "FLEX",
+    "result": {
+      "id": "manager-21",
+      "defense": 9,
+      "name": "Jahmyr Gibbs",
+      "points": 35.2
+    }
+  },
+  "6": {
+    "rule": "QB",
+    "result": {
+      "id": "manager-21",
+      "defense": 6,
+      "name": "Trevor Lawrence",
+      "points": 27.34
+    }
+  },
+  "7": {
+    "rule": "TE",
+    "result": {
+      "id": "manager-10",
+      "defense": 10,
+      "name": "Trey McBride",
+      "points": 22.1
+    }
+  },
+  "8": {
+    "rule": "WR",
+    "result": {
+      "id": "manager-10",
+      "defense": 7,
+      "name": "Tee Higgins",
+      "points": 32.5
+    }
+  },
+  "9": {
+    "rule": "RB",
+    "result": {
+      "id": "manager-06",
+      "defense": 14,
+      "name": "Kenneth Walker III",
+      "points": 34.3
+    }
+  },
+  "10": {
+    "rule": "FLEX",
+    "result": {
+      "id": "manager-21",
+      "defense": 3,
+      "name": "Emmett Johnson",
+      "points": 32.1
+    }
+  },
+  "11": {
+    "rule": "QB",
+    "result": {
+      "id": "manager-10",
+      "defense": 0,
+      "name": "Dak Prescott",
+      "points": 35.9
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, ManagerLink, PlayerLink, RivalryLink, SeasonLink, useArchive } from "./archive";
 import Tabbed from "./Tabbed";
 import TradeTable from "./TradeTable";
+import WeeklyPrizes from "./WeeklyPrizesView";
 import { useJson } from "./data";
 import { formatScore } from "./format";
 import type { Career, HighRecord, MarginGame, PickValue, RecordBookData } from "./types";
@@ -86,9 +87,11 @@ function PickTable({ picks, label }: { picks: PickValue[]; label: string }) {
 }
 
 /** The all-time record book: champions, careers, head-to-head, playoffs and luck, highs, draft and activity. */
-export default function RecordBook({ trades, onSeason }: { trades: boolean; onSeason: (year: number) => void }) {
+export default function RecordBook({ params, onSeason }: { params: Record<string, string>; onSeason: (year: number) => void }) {
   const { open } = useArchive();
-  const openBook = (showTrades: boolean) => open(showTrades ? { view: "all-time", section: "Trades" } : { view: "all-time" });
+  const { section } = params;
+  const trades = section === "Trades";
+  const prizes = section === "Prizes";
   const { data: book, error, retry } = useJson<RecordBookData>("all-time.json");
   const [sort, setSort] = useState<SortKey>("titles");
   const [query, setQuery] = useState("");
@@ -121,15 +124,18 @@ export default function RecordBook({ trades, onSeason }: { trades: boolean; onSe
       <header className="book-heading record-heading">
         <div>
           <h1>Record book</h1>
-          <p className="book-meta">{era.start}–{era.end} · {era.seasonCount} seasons · {era.careers.length} managers · {era.verifiedGames.toLocaleString()} regular-season games verified</p>
+          <p className="book-meta">{prizes ? "Weekly high scorers · 2021–2026" :
+            <>{era.start}–{era.end} · {era.seasonCount} seasons · {era.careers.length} managers · {era.verifiedGames.toLocaleString()} regular-season games verified</>}</p>
         </div>
         <nav className="tabbed-list" aria-label="Record book views">
-          <button aria-pressed={!trades} className={!trades ? "active" : ""} onClick={() => openBook(false)}>Records</button>
-          <button aria-pressed={trades} className={trades ? "active" : ""} onClick={() => openBook(true)}>Trades</button>
+          <button aria-pressed={!trades && !prizes} className={!trades && !prizes ? "active" : ""} onClick={() => open({ view: "all-time" })}>Records</button>
+          <button aria-pressed={trades} className={trades ? "active" : ""} onClick={() => open({ view: "all-time", section: "Trades" })}>Trades</button>
+          <button aria-pressed={prizes} className={prizes ? "active" : ""} onClick={() => open({ view: "all-time", section: "Prizes" })}>Weekly prizes</button>
         </nav>
       </header>
   );
   if (trades) return <div className="content-stack record-book">{header}<TradeTable /></div>;
+  if (prizes) return <div className="content-stack record-book">{header}<WeeklyPrizes params={params} /></div>;
 
   return (
     <div className="content-stack record-book">
